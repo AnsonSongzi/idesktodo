@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iDeskTodo · 桌面与手机都能用的本地优先待办清单</title>
+<meta name="description" content="iDeskTodo 是一款本地优先的待办清单应用：Windows 桌面端（Java 21 + Swing 自绘）、Android 原生端与纯静态 Web 版，数据默认存在本机，可选用 HTTP 接口与 PC 端对接同步。" />
+<meta name="theme-color" content="#32A453" />
+<meta property="og:title" content="iDeskTodo · 本地优先的待办清单" />
+<meta property="og:description" content="桌面端、安卓端、Web 版三端同源的待办清单，数据默认只在本机。" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://ansonsongzi.github.io/idesktodo/" />
+<meta property="og:image" content="https://ansonsongzi.github.io/idesktodo/assets/logo-512.png" />
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png" />
+<link rel="shortcut icon" href="assets/favicon.ico" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<style>
+  :root{
+    --brand:#32A453;
+    --brand-soft:rgba(50,164,83,.14);
+    --brand-line:rgba(50,164,83,.34);
+    --bg:#0d1210;
+    --bg-2:#101714;
+    --panel:#141b18;
+    --panel-2:#182120;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#eaf1ec;
+    --text-2:#aab8b0;
+    --text-3:#7d8c84;
+    --red:#FF4D4F;
+    --orange:#FF9448;
+    --blue:#4F9DFF;
+    --green-tag:#5FD08A;
+    --radius:18px;
+    --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .muted{color:var(--text-2)}
+  .small{font-size:13.5px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace}
+
+  /* nav */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(13,18,16,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:20px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px}
+  .brand img{width:28px;height:28px;border-radius:8px}
+  .nav-links{display:flex;gap:22px;margin-left:auto;font-size:14.5px;color:var(--text-2)}
+  .nav-links a{padding:6px 0;border-bottom:1px solid transparent}
+  .nav-links a:hover{color:var(--text);border-bottom-color:var(--brand-line)}
+  .nav-cta{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+    background:var(--brand);color:#06120a;font-weight:650;font-size:14px;
+  }
+  .nav-cta:hover{background:#3ab35d}
+  @media (max-width:820px){.nav-links{display:none}}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:76px 0 56px}
+  .hero::before{
+    content:"";position:absolute;inset:-30% -10% auto -10%;height:620px;
+    background:radial-gradient(560px 320px at 22% 18%,rgba(50,164,83,.24),transparent 70%),
+               radial-gradient(520px 300px at 82% 8%,rgba(79,157,255,.12),transparent 72%);
+    pointer-events:none;
+  }
+  .hero-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center}
+  .hero h1{
+    margin:18px 0 0;font-size:clamp(38px,5.2vw,58px);line-height:1.08;letter-spacing:-1.2px;font-weight:750;
+  }
+  .hero h1 span{color:var(--brand)}
+  .hero .lead{margin:20px 0 0;font-size:17px;color:var(--text-2);max-width:34em}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;
+    background:var(--brand-soft);border:1px solid var(--brand-line);color:#b7e6c6;font-size:13px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(50,164,83,.16)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{
+    display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;
+    padding:12px 20px;border-radius:14px;border:1px solid var(--line-strong);
+    background:var(--panel);color:var(--text);transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--brand-line)}
+  .btn b{font-size:15px;font-weight:650}
+  .btn small{font-size:12px;color:var(--text-3)}
+  .btn.primary{background:var(--brand);border-color:transparent;color:#06120a}
+  .btn.primary small{color:rgba(6,18,10,.72)}
+  .btn.primary:hover{background:#3ab35d}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;font-size:13px;color:var(--text-3)}
+  .hero-meta span{display:inline-flex;align-items:center;gap:6px}
+  .hero-meta b{color:var(--text-2);font-weight:600}
+
+  .device{position:relative}
+  .device-frame{
+    border-radius:22px;border:1px solid var(--line-strong);background:var(--panel);
+    padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55);
+  }
+  .device-frame img{border-radius:14px;width:100%}
+  .device-tag{
+    position:absolute;left:-14px;bottom:24px;display:flex;align-items:center;gap:9px;
+    padding:9px 14px;border-radius:12px;background:rgba(20,27,24,.94);border:1px solid var(--line-strong);
+    font-size:12.5px;color:var(--text-2);box-shadow:0 14px 30px rgba(0,0,0,.45)
+  }
+  .device-tag img{width:20px;height:20px;border-radius:6px}
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr;gap:36px}
+    .device{max-width:360px}
+  }
+
+  /* section shell */
+  section{padding:74px 0}
+  .sec-head{max-width:660px;margin-bottom:36px}
+  .kicker{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);font-weight:700}
+  h2{margin:10px 0 0;font-size:clamp(26px,3.4vw,34px);line-height:1.25;letter-spacing:-.6px;font-weight:720}
+  .sec-head p{margin:14px 0 0;color:var(--text-2);font-size:15.5px}
+
+  /* trinity */
+  .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  }
+  .card h3{margin:0 0 8px;font-size:17.5px;font-weight:660;letter-spacing:-.2px}
+  .card p{margin:0;color:var(--text-2);font-size:14.5px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .chip{
+    font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);
+    color:var(--text-2);background:rgba(255,255,255,.03)
+  }
+  .chip.on{color:#b7e6c6;border-color:var(--brand-line);background:var(--brand-soft)}
+  @media (max-width:900px){.tri{grid-template-columns:1fr}}
+
+  /* features */
+  .grid-f{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;
+    transition:border-color .15s ease,transform .15s ease;
+  }
+  .feat:hover{border-color:var(--brand-line);transform:translateY(-2px)}
+  .feat .ico{
+    width:34px;height:34px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand-line);
+    display:grid;place-items:center;margin-bottom:14px;color:#8fe0ad
+  }
+  .feat h3{margin:0 0 6px;font-size:15.5px;font-weight:650}
+  .feat p{margin:0;color:var(--text-2);font-size:13.8px;line-height:1.65}
+  .plat-head{display:flex;align-items:center;gap:10px;margin:38px 0 16px}
+  .plat-head h3{margin:0;font-size:17px;font-weight:680}
+  .plat-head .line{flex:1;height:1px;background:var(--line)}
+  @media (max-width:960px){.grid-f{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){.grid-f{grid-template-columns:1fr}}
+
+  /* gallery */
+  .gal{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;align-items:start}
+  .shot{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    transition:border-color .15s ease,transform .15s ease;
+  }
+  .shot:hover{border-color:var(--brand-line);transform:translateY(-2px)}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:12px 14px 14px;font-size:13px;color:var(--text-2)}
+  .shot figcaption b{display:block;color:var(--text);font-size:13.5px;font-weight:640;margin-bottom:2px}
+  .g1{grid-column:span 3}
+  .g2{grid-column:span 3}
+  .g3{grid-column:span 2}
+  @media (max-width:900px){
+    .gal{grid-template-columns:repeat(2,1fr)}
+    .g1,.g2,.g3{grid-column:span 1}
+  }
+
+  /* download */
+  .dl{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .dl-card{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:20px;padding:26px}
+  .dl-card h3{margin:0;font-size:19px;font-weight:680;display:flex;align-items:center;gap:10px}
+  .dl-card .ver{font-size:12.5px;color:#b7e6c6;background:var(--brand-soft);border:1px solid var(--brand-line);padding:3px 9px;border-radius:999px}
+  .dl-card .sub{margin:8px 0 18px;color:var(--text-2);font-size:14px}
+  .kv{width:100%;border-collapse:collapse;font-size:13.5px}
+  .kv th{
+    text-align:left;font-weight:500;color:var(--text-3);padding:8px 0;width:88px;vertical-align:top;white-space:nowrap
+  }
+  .kv td{padding:8px 0;color:var(--text-2);word-break:break-all;border-bottom:1px solid rgba(255,255,255,.05)}
+  .kv tr:last-child td,.kv tr:last-child th{border-bottom:none}
+  .kv td b{color:var(--text);font-weight:600}
+  .sha{font-size:12px;line-height:1.6;color:var(--text-2)}
+  .dl-btn{
+    margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 18px;border-radius:13px;background:var(--brand);color:#06120a;font-weight:680;font-size:15px;
+  }
+  .dl-btn:hover{background:#3ab35d}
+  .dl-btn.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--text)}
+  .dl-btn.ghost:hover{border-color:var(--brand-line);background:rgba(255,255,255,.03)}
+  .note{
+    margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);color:var(--text-3);font-size:12.8px;line-height:1.65
+  }
+  @media (max-width:900px){.dl{grid-template-columns:1fr}}
+
+  /* web entry */
+  .web-box{
+    display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;
+    background:linear-gradient(135deg,rgba(50,164,83,.12),rgba(20,27,24,.6));
+    border:1px solid var(--brand-line);border-radius:22px;padding:30px
+  }
+  .web-box h3{margin:0 0 10px;font-size:21px;font-weight:700}
+  .web-box p{margin:0;color:var(--text-2);font-size:14.5px}
+  .api{background:#0b100e;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:12.8px;line-height:2}
+  .api .m{display:inline-block;width:44px;font-weight:700}
+  .api .get{color:var(--blue)}
+  .api .post{color:var(--orange)}
+  .api .p{color:var(--text-2)}
+  @media (max-width:900px){.web-box{grid-template-columns:1fr;padding:24px}}
+
+  /* changelog */
+  .log{border-left:1px solid var(--line-strong);margin-left:6px;padding-left:26px;display:grid;gap:26px}
+  .log-item{position:relative}
+  .log-item::before{
+    content:"";position:absolute;left:-32px;top:7px;width:11px;height:11px;border-radius:50%;
+    background:var(--brand);box-shadow:0 0 0 4px rgba(50,164,83,.16)
+  }
+  .log-item time{font-size:12.5px;color:var(--brand);letter-spacing:.04em;font-weight:650}
+  .log-item h4{margin:6px 0 6px;font-size:16px;font-weight:660}
+  .log-item ul{margin:0;padding-left:18px;color:var(--text-2);font-size:14.2px}
+  .log-item li{margin:4px 0}
+
+  /* faq */
+  .faq{display:grid;gap:12px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  details[open]{border-color:var(--brand-line)}
+  summary{cursor:pointer;font-size:15px;font-weight:620;list-style:none;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";color:var(--brand);font-weight:700;width:14px;display:inline-block}
+  details[open] summary::before{content:"–"}
+  details p{margin:10px 0 0;color:var(--text-2);font-size:14px}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:40px 0 54px;color:var(--text-3);font-size:13.5px}
+  .foot{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between}
+  .foot-brand{display:flex;align-items:center;gap:10px;color:var(--text)}
+  .foot-brand img{width:24px;height:24px;border-radius:7px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:18px}
+  .foot-links a:hover{color:var(--text)}
+  .foot-bottom{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <img src="assets/logo-256.png" alt="iDeskTodo logo" />
+      iDeskTodo
+    </a>
+    <nav class="nav-links">
+      <a href="#features">功能特性</a>
+      <a href="#gallery">界面预览</a>
+      <a href="#download">下载</a>
+      <a href="#web">Web 版</a>
+      <a href="#changelog">更新日志</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <a class="nav-cta" href="#download">立即下载</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <span class="hero-badge"><span class="dot"></span>本地优先 · 数据留在自己电脑里</span>
+        <h1>把待办放在<span>桌面上</span>，<br />也放进口袋里</h1>
+        <p class="lead">
+          iDeskTodo 是一款三端同源的待办清单：Windows 桌面端是 Java 21 + Swing 自绘的深色窗口，
+          安卓端是纯 Java 原生应用，另附一个不需要安装的 Web 版。数据默认存本机，
+          需要时再通过 HTTP 接口与 PC 端对接，不上传云端。
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">
+            <b>下载 Windows 版</b><small>zip 压缩包 · 需要 JDK 21</small>
+          </a>
+          <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">
+            <b>下载 Android 版</b><small>APK · 190,304 字节</small>
+          </a>
+          <a class="btn" href="web/index.html">
+            <b>直接用 Web 版</b><small>免安装 · 浏览器打开</small>
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>官网 <b>ansonsongzi.github.io/idesktodo</b></span>
+          <span>许可 <b>MIT</b></span>
+          <span>界面语言 <b>简体中文</b></span>
+        </div>
+      </div>
+      <div class="device">
+        <div class="device-frame">
+          <img src="assets/screenshots/desktop-list.png" alt="iDeskTodo 桌面端列表视图真实截图" loading="lazy" />
+        </div>
+        <div class="device-tag"><img src="assets/logo-256.png" alt="" />桌面端真实界面 · 列表视图</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRINITY -->
+  <section id="trinity" style="padding-top:14px">
+    <div class="wrap">
+      <div class="tri">
+        <div class="card">
+          <h3>Windows 桌面端</h3>
+          <p>Java 21 + Swing，无 WebView、无第三方 jar。深色自绘窗口、托盘常驻、列表与甘特图双视图。</p>
+          <div class="chip-row"><span class="chip on">列表</span><span class="chip on">甘特图</span><span class="chip">托盘</span><span class="chip">悬浮条</span></div>
+        </div>
+        <div class="card">
+          <h3>Android 原生端</h3>
+          <p>纯 Java + 系统 API，不依赖 AndroidX / Kotlin / 第三方库。默认完全离线，本地 SQLite 存储。</p>
+          <div class="chip-row"><span class="chip on">离线可用</span><span class="chip on">SQLite</span><span class="chip">minSdk 24</span><span class="chip">targetSdk 34</span></div>
+        </div>
+        <div class="card">
+          <h3>Web 版</h3>
+          <p>单个 HTML 文件，纯静态零依赖。默认写 localStorage，也可连接 PC 端接口做手动或自动同步。</p>
+          <div class="chip-row"><span class="chip on">localStorage</span><span class="chip on">HTTP 对接</span><span class="chip">免安装</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Features</span>
+        <h2>功能来自实际发布的版本，不写没做出来的东西</h2>
+        <p>下面每一条都能在桌面端或安卓端的实际界面里找到对应入口。</p>
+      </div>
+
+      <div class="plat-head"><h3>Windows 桌面端</h3><span class="line"></span></div>
+      <div class="grid-f">
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 14h6"/></svg></div>
+          <h3>自绘深色窗口</h3>
+          <p>macOS Sonoma 风格：圆角卡片、红黄绿三个圆点、分段控件与胶囊标签，全部由 Java2D 绘制，不依赖 WebView。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>收成悬浮条</h3>
+          <p>点标题栏黄点最小化到屏幕左下角的小悬浮条，显示未完成数量、始终置顶且不压任务栏，点一下回到原位置与尺寸。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></div>
+          <h3>列表与甘特图双视图</h3>
+          <p>列表是卡片清单；甘特图按计划开始到截止日期绘制横条，按天刻度、今天有竖线、逾期用警示色，缺少日期的事项归入「未排期」。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+          <h3>筛选、排序与统计</h3>
+          <p>「全部 / 未完成 / 已完成」分段筛选，排序芯片在「到期 ↑ / 到期 ↓ / 紧急度」间循环；统计未完成与逾期数量，逾期条目自动标红。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"/></svg></div>
+          <h3>四档紧急程度</h3>
+          <p>紧急 / 高 / 中 / 低四档，分别用红、橙、蓝、绿的胶囊标签，已完成的条目自动变淡，甘特图横条颜色同步。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+          <h3>五种显示设置</h3>
+          <p>界面缩放 70%~150%、窗口不透明度 30%~100%（真实透出桌面）、字号 12~20、文字颜色可自定义、滚轮平滑滚动可关，全部即时生效并持久化。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17V7h16v10z"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>托盘常驻与单实例</h3>
+          <p>可隐藏到系统托盘，双击托盘图标显示或隐藏主窗口；重复启动不会开出第二个窗口，而是把已有窗口前置。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg></div>
+          <h3>导出 Excel</h3>
+          <p>把待办导出为 xlsx 表格，导出文件属性统一署名 iDeskTodo；导出范围与保存位置可在对话框里选择。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+          <h3>本地数据，原子写入</h3>
+          <p>数据存 %APPDATA%\MarvisTodoMemo 下的 todos.json，保存用「临时文件 + 原子替换」，原文件损坏会先备份再重建；未修改时不写文件。</p>
+        </div>
+      </div>
+
+      <div class="plat-head"><h3>Android 原生端</h3><span class="line"></span></div>
+      <div class="grid-f">
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10 18.6h4"/></svg></div>
+          <h3>一屏看进度</h3>
+          <p>主界面顶部显示「今日 N 条 · 完成 M」与本地/联机状态，下方是待办卡片列表，底部固定「添加」输入条。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v16l-6-3.5L6 20z"/></svg></div>
+          <h3>字段完整可编辑</h3>
+          <p>条目详情页可改标题、负责人、截止日期、优先级、标签、备注与完成备注；勾选完成、删除都有二次确认。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg></div>
+          <h3>本机 SQLite</h3>
+          <p>数据存本机 memocross.db，默认离线运行；设置页能看到条目统计、已配对状态与待推送变更条数。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+          <h3>可对联机同步</h3>
+          <p>设置里填写服务器地址与配对码即可启用联机同步；服务器不可达时会提示「变更已存本机，联网后自动回传」，不影响离线使用。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>零第三方依赖</h3>
+          <p>纯 Java + Android 系统 API 构建，未引入 AndroidX、Kotlin 或任何第三方库，安装包仅 190,304 字节。</p>
+        </div>
+        <div class="feat">
+          <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>
+          <h3>与桌面端同名同标</h3>
+          <p>显示名统一为 iDeskTodo，启动图标换成同一套 logo（含自适应图标）；包名保持 com.memocross.native，覆盖安装不丢数据。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Screens</span>
+        <h2>桌面端真实截图</h2>
+        <p>以下图片均来自本机实际运行的验收截图，未做界面美化或合成。</p>
+      </div>
+      <div class="gal">
+        <figure class="shot g1">
+          <img src="assets/screenshots/desktop-list.png" alt="列表视图" loading="lazy" />
+          <figcaption><b>列表视图</b>卡片式清单，未完成 / 逾期 / 全部三枚胶囊指标</figcaption>
+        </figure>
+        <figure class="shot g2">
+          <img src="assets/screenshots/desktop-priority.png" alt="四档紧急标签" loading="lazy" />
+          <figcaption><b>四档紧急标签</b>紧急 / 高 / 中 / 低 四色胶囊与勾选圆圈</figcaption>
+        </figure>
+        <figure class="shot g3">
+          <img src="assets/screenshots/desktop-gantt.png" alt="甘特图视图" loading="lazy" />
+          <figcaption><b>甘特图视图</b>按天刻度，今天位置有竖线，逾期条用警示色</figcaption>
+        </figure>
+        <figure class="shot g3">
+          <img src="assets/screenshots/desktop-new-dialog.png" alt="新建事项对话框" loading="lazy" />
+          <figcaption><b>新建事项</b>标题必填，含对接人、起止日期、备注与紧急程度</figcaption>
+        </figure>
+        <figure class="shot g3">
+          <img src="assets/screenshots/desktop-settings.png" alt="设置面板" loading="lazy" />
+          <figcaption><b>设置面板</b>缩放、不透明度、字号、文字颜色、平滑滚动</figcaption>
+        </figure>
+      </div>
+      <div class="note" style="display:flex;gap:14px;align-items:flex-start">
+        <img src="assets/screenshots/desktop-empty.png" alt="空状态" style="width:132px;border-radius:10px;border:1px solid var(--line);flex:none" loading="lazy" />
+        <span>右侧为「空状态」截图：没有符合条件的事项时显示单色插画与「暂无事项」，并可直接新建。安卓端截图暂未纳入本页——手上没有可用于展示的真机界面截图，不做占位图替代。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Download</span>
+        <h2>下载</h2>
+        <p>下载地址指向 GitHub Release 的最新资产，版本升级后同一链接自动指向新文件。</p>
+      </div>
+      <div class="dl">
+        <div class="dl-card">
+          <h3>Windows 桌面端 <span class="ver">v1.0.0</span></h3>
+          <p class="sub">解压后双击 <span class="mono">iDeskTodo.exe</span> 即可，已内置 Java 运行时，无需另装 JDK。</p>
+          <table class="kv">
+            <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
+            <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，约 78 MB 解压后体积）</td></tr>
+            <tr><th>文件大小</th><td><b>26,244,681</b> 字节（约 25.0 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">619A796D2D1458001E442DA1F4F2D790<br />DF1100EA83827BCCDBE8C62AF9AE2490</td></tr>
+            <tr><th>许可</th><td>MIT</td></tr>
+          </table>
+          <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
+          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（iDeskTodo\iDeskTodo.exe + 内置 runtime，共 145 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改。</div>
+        </div>
+        <div class="dl-card">
+          <h3>Android 原生端 <span class="ver">1.0.0</span></h3>
+          <p class="sub">侧载安装，首次安装需允许「安装未知来源应用」。</p>
+          <table class="kv">
+            <tr><th>文件名</th><td><b>iDeskTodo.apk</b></td></tr>
+            <tr><th>版本</th><td>versionName 1.0.0 · versionCode 1</td></tr>
+            <tr><th>文件大小</th><td><b>190,304</b> 字节（约 186 KB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">849D860B5BC3A04C46A11B585CBD80ED<br />75EFCF7FCC19A87B5757B01DB22DD80E</td></tr>
+            <tr><th>系统要求</th><td>Android 7.0 及以上（minSdk 24），targetSdk 34</td></tr>
+            <tr><th>包名</th><td class="mono">com.memocross.native</td></tr>
+          </table>
+          <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">下载 Android 版</a>
+          <div class="note">APK 体积与哈希取自本机构建产物 dist\iDeskTodo-debug.apk，为 debug 签名版本，适合自用与内部分发。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEB -->
+  <section id="web">
+    <div class="wrap">
+      <div class="web-box">
+        <div>
+          <h3>Web 版：不用装，也能记</h3>
+          <p>
+            打开即用，数据写在浏览器 localStorage 里，关掉网页再回来还在。
+            想让网页和 PC 端桌面程序共用一份待办，就填上 PC 端地址（默认 <span class="mono">http://127.0.0.1:8787</span>）点连接：
+            先健康检查，再拉取清单，改动可以手动推回，也可以开自动轮询。连不上不影响本地使用，只会在顶部提示一句。
+          </p>
+          <a class="dl-btn" style="max-width:260px" href="web/index.html">打开 Web 版</a>
+        </div>
+        <div class="api mono">
+          <div><span class="m get">GET</span><span class="p">/api/health</span> — 健康检查</div>
+          <div><span class="m get">GET</span><span class="p">/api/todos</span> — 拉取待办清单</div>
+          <div><span class="m post">POST</span><span class="p">/api/todos</span> — 回写单个/批量条目</div>
+          <div style="color:var(--text-3);font-size:12px;margin-top:8px">字段与桌面端 todos.json 对齐：id / title / contact / note / start_date / due_date / done / priority / created_at / updated_at</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANGELOG -->
+  <section id="changelog">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Changelog</span>
+        <h2>更新日志</h2>
+      </div>
+      <div class="log">
+        <div class="log-item">
+          <time>2026-12-15</time>
+          <h4>官网与 Web 版首次发布</h4>
+          <ul>
+            <li>上线官网首页：功能特性、界面预览、下载区、常见问题。</li>
+            <li>新增纯静态 Web 版待办：localStorage 离线存储 + 与 PC 端 HTTP 接口对接。</li>
+            <li>全站零外部依赖，站内链接均为相对路径，可部署在 /idesktodo/ 子路径下。</li>
+          </ul>
+        </div>
+        <div class="log-item">
+          <time>2026-12-12</time>
+          <h4>桌面端改名 iDeskTodo</h4>
+          <ul>
+            <li>窗口标题、悬浮条、托盘提示与导出 Excel 文档属性统一改为 iDeskTodo。</li>
+            <li>图标换成自带 logo（1024 / 256 打包进 jar，读取失败回退 Java2D 自绘图标）。</li>
+            <li>数据目录仍为 %APPDATA%\MarvisTodoMemo，旧数据无需迁移。</li>
+          </ul>
+        </div>
+        <div class="log-item">
+          <time>2026-12-11</time>
+          <h4>安卓端改名换标</h4>
+          <ul>
+            <li>应用显示名改为 iDeskTodo，启动图标换成同一套 logo，并提供自适应图标。</li>
+            <li>包名保持 com.memocross.native，可覆盖安装且不丢本地数据。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">FAQ</span>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>桌面端提示「未检测到可用的 Java 21 运行环境」怎么办？</summary>
+          <p>安装 Eclipse Temurin JDK 21，或把环境变量 JAVA_HOME 指向 JDK 21 目录后重试。启动脚本会依次查找 JAVA_HOME、常见安装目录下的 JDK 21、以及 PATH 中的 javaw.exe。</p>
+        </details>
+        <details>
+          <summary>桌面端的待办存在哪里？换电脑怎么带走？</summary>
+          <p>存在 %APPDATA%\MarvisTodoMemo 目录：todos.json 是全部待办，settings.json 是窗口位置、筛选、排序、缩放等设置，另有 app.log 运行日志。迁移时复制整个目录即可，程序只认这个固定路径。</p>
+        </details>
+        <details>
+          <summary>双击桌面端没反应、或者窗口不见了？</summary>
+          <p>先看 %APPDATA%\MarvisTodoMemo\app.log 末尾；也可以用 java -jar iDeskTodo.jar 启动并观察控制台报错。窗口不见了通常是收进了托盘或悬浮条：再双击一次桌面快捷方式会唤起已有实例，或点托盘图标恢复。</p>
+        </details>
+        <details>
+          <summary>Web 版连不上 PC 端怎么办？</summary>
+          <p>先确认地址和端口正确（默认 http://127.0.0.1:8787），再确认 PC 端服务已启动、没有被防火墙拦截。连接失败时顶部会出现提示，本地待办照常可编辑，数据不会丢。</p>
+        </details>
+        <details>
+          <summary>Web 版报 CORS 错误 / 请求被浏览器拦截？</summary>
+          <p>页面所在源（本地 file:// 或 GitHub Pages 域名）与 PC 端服务地址不同源，浏览器会做跨域校验。PC 端响应需带 <span class="mono">Access-Control-Allow-Origin: *</span>，并允许 <span class="mono">GET, POST, OPTIONS</span> 方法与 <span class="mono">Content-Type</span> 请求头，同时正确应答 <span class="mono">OPTIONS</span> 预检。加好这几个响应头后刷新页面重连即可。</p>
+        </details>
+        <details>
+          <summary>Web 版的数据会同步到云端吗？</summary>
+          <p>不会。Web 版只写浏览器 localStorage；只有你主动点「连接」并填写地址后，才会与你指定的本机或局域网服务交换数据。</p>
+        </details>
+        <details>
+          <summary>安装 APK 时提示「未知来源」被拦截？</summary>
+          <p>这是 Android 的侧载限制：在系统设置里允许当前文件管理器或浏览器「安装未知应用」即可。应用声明了 minSdk 24，Android 7.0 及以上均可安装。</p>
+        </details>
+        <details>
+          <summary>能不能清空全部待办？</summary>
+          <p>可以，但要先备份：关闭桌面端后删除或改名 todos.json，下次启动会自动生成空库；直接删除不可恢复。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="foot-brand"><img src="assets/logo-256.png" alt="" />iDeskTodo</div>
+        <div class="small" style="margin-top:8px">本地优先的待办清单 · 桌面端 / 安卓端 / Web 版</div>
+      </div>
+      <div class="foot-links">
+        <a href="#features">功能特性</a>
+        <a href="#gallery">界面预览</a>
+        <a href="#download">下载</a>
+        <a href="web/index.html">Web 版</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/AnsonSongzi/idesktodo">GitHub 仓库</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 iDeskTodo · MIT License</span>
+      <span>官网 https://ansonsongzi.github.io/idesktodo/</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
