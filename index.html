@@ -290,10 +290,10 @@
         </p>
         <div class="hero-actions">
           <a class="btn primary" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">
-            <b>下载 Windows 版</b><small>zip 压缩包 · 需要 JDK 21</small>
+            <b>下载 Windows 版</b><small>zip 压缩包 · 免装 Java</small>
           </a>
           <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">
-            <b>下载 Android 版</b><small>APK · 190,304 字节</small>
+            <b>下载 Android 版</b><small>APK · 210,784 字节</small>
           </a>
           <a class="btn" href="web/index.html">
             <b>直接用 Web 版</b><small>免安装 · 浏览器打开</small>
@@ -415,12 +415,12 @@
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
           <h3>可对联机同步</h3>
-          <p>设置里填写服务器地址与配对码即可启用联机同步；服务器不可达时会提示「变更已存本机，联网后自动回传」，不影响离线使用。</p>
+          <p>设置里填写服务器地址与配对码即可启用联机同步；服务器不可达时会提示「变更已存本机，联网后自动回传」，不影响离线使用。v1.1.0 起另加「PC 直连同步」，同一 Wi-Fi 下直接连电脑端同步待办。</p>
         </div>
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
           <h3>零第三方依赖</h3>
-          <p>纯 Java + Android 系统 API 构建，未引入 AndroidX、Kotlin 或任何第三方库，安装包仅 190,304 字节。</p>
+          <p>纯 Java + Android 系统 API 构建，未引入 AndroidX、Kotlin 或任何第三方库，安装包仅 210,784 字节。</p>
         </div>
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>
@@ -478,31 +478,31 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.0.0</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.1.0</span></h3>
           <p class="sub">解压后双击 <span class="mono">iDeskTodo.exe</span> 即可，已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，约 78 MB 解压后体积）</td></tr>
-            <tr><th>文件大小</th><td><b>26,244,681</b> 字节（约 25.0 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">619A796D2D1458001E442DA1F4F2D790<br />DF1100EA83827BCCDBE8C62AF9AE2490</td></tr>
+            <tr><th>文件大小</th><td><b>26,247,235</b> 字节（约 25.0 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">BA7C76AD01CB52CA89E1CB4530762568<br />1273F3091A8FCCAF8EE72096AE445389</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
-          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（iDeskTodo\iDeskTodo.exe + 内置 runtime，共 145 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改。</div>
+          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（iDeskTodo\iDeskTodo.exe + 内置 runtime，共 146 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改；打开「允许手机访问（同一 Wi-Fi）」后改绑 <span class="mono">0.0.0.0</span>，设置面板会直接给出手机要填的地址，如 <span class="mono">192.168.50.39:8788</span>。</div>
         </div>
         <div class="dl-card">
-          <h3>Android 原生端 <span class="ver">1.0.0</span></h3>
+          <h3>Android 原生端 <span class="ver">v1.1.0</span></h3>
           <p class="sub">侧载安装，首次安装需允许「安装未知来源应用」。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo.apk</b></td></tr>
-            <tr><th>版本</th><td>versionName 1.0.0 · versionCode 1</td></tr>
-            <tr><th>文件大小</th><td><b>190,304</b> 字节（约 186 KB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">849D860B5BC3A04C46A11B585CBD80ED<br />75EFCF7FCC19A87B5757B01DB22DD80E</td></tr>
+            <tr><th>版本</th><td>versionName 1.1.0 · versionCode 2</td></tr>
+            <tr><th>文件大小</th><td><b>210,784</b> 字节（约 206 KB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">FD4B99F53D61AB10474F8BFF4E8831D7<br />85699BB431F7AA3FE2010B1DAEAC07DA</td></tr>
             <tr><th>系统要求</th><td>Android 7.0 及以上（minSdk 24），targetSdk 34</td></tr>
             <tr><th>包名</th><td class="mono">com.memocross.native</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">下载 Android 版</a>
-          <div class="note">APK 体积与哈希取自本机构建产物 dist\iDeskTodo-debug.apk，为 debug 签名版本，适合自用与内部分发。</div>
+          <div class="note">APK 体积与哈希取自本机构建产物 dist\iDeskTodo-debug.apk，为 debug 签名版本，适合自用与内部分发。v1.1.0 起，设置页新增「PC 直连同步」：手机与电脑连同一个 Wi-Fi，填上电脑端地址（形如 <span class="mono">192.168.50.39:8788</span>）即可测试连接、拉取、推送或双向同步；原有「联机同步」保留不变。</div>
         </div>
       </div>
     </div>
@@ -518,6 +518,7 @@
             打开即用，数据写在浏览器 localStorage 里，关掉网页再回来还在。
             想让网页和 PC 端桌面程序共用一份待办，就填上 PC 端地址（默认 <span class="mono">http://127.0.0.1:8787</span>）点连接：
             先健康检查，再拉取清单，改动可以手动推回，也可以开自动轮询。连不上不影响本地使用，只会在顶部提示一句。
+            v1.1.0 起 PC 端可打开「允许手机访问（同一 Wi-Fi）」，此时手机浏览器也能连同一个地址（如 <span class="mono">http://192.168.50.39:8788</span>）打开本页共用同一份待办。
           </p>
           <a class="dl-btn" style="max-width:260px" href="web/index.html">打开 Web 版</a>
         </div>
@@ -539,6 +540,18 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-15</time>
+          <h4>v1.1.0：手机与电脑同一 Wi-Fi 直连同步</h4>
+          <ul>
+            <li>PC 端设置面板新增「允许手机访问（同一 Wi-Fi）」开关，默认关闭：关闭时只绑定 127.0.0.1，开启后绑定 0.0.0.0 并直接显示手机应填写的地址（如 192.168.50.39:8788），可一键复制。</li>
+            <li>开关状态与端口写入 settings.json 新增键 lan_access_enabled，旧配置键全部保留；关掉开关立即停止对局域网暴露。</li>
+            <li>Android 端设置页新增「PC 直连同步」：地址输入、测试连接（显示电脑端名称与条目数）、拉取、推送、双向同步，以及上次同步时间与结果提示；原有「联机同步」完整保留。</li>
+            <li>直连协议对齐 PC 端 /api/health 与 /api/todos，字段与 PC 端一致，优先级 urgent/high/normal/low 与本机 hi/mid/low 双向映射，冲突按 updated_at 后写覆盖；同步前自动备份本机数据库。</li>
+            <li>地址非法、连不上、超时、PC 未开启局域网访问、非 200 响应、JSON 异常均给出明确中文提示，不崩溃、不动本地数据。</li>
+            <li>两端版本升到 1.1.0（APK versionCode 2），应用名与图标不变；官网下载区大小、SHA256 与说明同步更新。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-15</time>
           <h4>官网与 Web 版首次发布</h4>
@@ -600,6 +613,14 @@
         <details>
           <summary>Web 版的数据会同步到云端吗？</summary>
           <p>不会。Web 版只写浏览器 localStorage；只有你主动点「连接」并填写地址后，才会与你指定的本机或局域网服务交换数据。</p>
+        </details>
+        <details>
+          <summary>手机（APK）怎么和电脑同步待办？</summary>
+          <p>两步：①电脑端「设置 → Web 联动」打开「允许手机访问（同一 Wi-Fi）」，面板上会显示手机要填的地址（如 <span class="mono">192.168.50.39:8788</span>），点旁边「复制」；②手机「设置 → PC 直连同步」粘上这个地址，先「测试连接」看到电脑端名称与条目数，再按需点「拉取」「推送」或「双向同步」。手机与电脑必须在同一个 Wi-Fi，Windows 防火墙要放行该端口；同步前手机端会自动备份本机数据库。</p>
+        </details>
+        <details>
+          <summary>手机连不上电脑端，提示连不上或超时？</summary>
+          <p>按顺序排查：电脑端「允许手机访问」是否已打开（没打开时只绑 127.0.0.1，手机必然连不上）；手机填的是不是电脑的局域网地址而不是 127.0.0.1；两台设备是否在同一个 Wi-Fi；Windows 防火墙是否拦截了该端口；端口是否因被占用而顺延（以设置面板显示的为准）。以上任一情况都只会在手机上给中文提示，不会改动已有待办。</p>
         </details>
         <details>
           <summary>安装 APK 时提示「未知来源」被拦截？</summary>

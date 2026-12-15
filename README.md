@@ -32,11 +32,12 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 
 运行要求：Windows 10 / 11（64 位）。解压后双击 `iDeskTodo\iDeskTodo.exe`，无需安装 Java。
 
-桌面端内置 Web 联动服务（JDK `com.sun.net.httpserver`，仅监听 `127.0.0.1`）：
+桌面端内置 Web 联动服务（JDK `com.sun.net.httpserver`，默认仅监听 `127.0.0.1`）：
 
 - 默认端口 `8787`，可在「设置 → Web 联动」里改端口、启停、复制地址、一键打开网页版
 - 端口被占用时自动向后顺延（8788 / 8789 …）并写回设置，`app.log` 会记录一行提示
 - 配置持久化在 `settings.json` 的 `web_enabled` / `web_port` 两个新键，旧键不受影响
+- v1.1.0 新增「允许手机访问（同一 Wi-Fi）」开关（默认关闭）：关闭时仍只绑 `127.0.0.1`；开启后改绑 `0.0.0.0`，枚举本机 IPv4 并直接在设置面板显示手机应填的地址（如 `192.168.50.39:8788`），可一键复制；关掉开关立即停止对局域网暴露。状态写入 `settings.json` 新增键 `lan_access_enabled`，旧键全部保留
 - 通过接口写入时，先按原有机制备份 `todos.json`（`todos.backup-YYYYMMDD_HHmmss.json`，最多保留 50 个），再走原子保存
 
 ### 2. Android 原生端
@@ -48,10 +49,11 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 - 标记完成 / 恢复、删除二次确认
 - 本机 SQLite（`memocross.db`），默认完全离线
 - 设置页可填服务器地址与配对码开启联机同步；服务器不可达时提示「变更已存本机，联网后自动回传」
+- v1.1.0 新增「PC 直连同步」：同一 Wi-Fi 下直连电脑端内置 Web 服务，填地址（如 `192.168.50.39:8788`）后可测试连接（显示电脑端名称与条目数）、拉取、推送、双向同步，并显示上次同步时间与结果；字段与 PC 端一致（`contact↔assignee`、`note↔remark`、`done↔status`、`urgent/high/normal/low↔hi/mid/low`），冲突按 `updated_at` 后写覆盖，同步前自动备份本机数据库；原有联机同步保留不变
 
 系统要求：Android 7.0+（minSdk 24），targetSdk 34。
 
-> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo-debug.apk`，190,304 字节，SHA256 `849D860B5BC3A04C46A11B585CBD80ED75EFCF7FCC19A87B5757B01DB22DD80E`），适合自用与内部分发，未做应用商店签名。
+> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo-debug.apk`，v1.1.0 / versionCode 2，210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`），适合自用与内部分发，未做应用商店签名。
 
 ### 3. Web 版
 
@@ -164,7 +166,7 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 - PC：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip`
 - Android：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk`
 
-发布时把同名文件上传到 Release 资产即可。当前 PC 包实测：`iDeskTodo-Windows-x64.zip` 26,244,681 字节（约 25.0 MB），SHA256 `619A796D2D1458001E442DA1F4F2D790DF1100EA83827BCCDBE8C62AF9AE2490`（已回填官网下载区）。
+发布时把同名文件上传到 Release 资产即可。当前 PC 包实测：`iDeskTodo-Windows-x64.zip` 26,247,235 字节（约 25.0 MB），SHA256 `BA7C76AD01CB52CA89E1CB45307625681273F3091A8FCCAF8EE72096AE445389`；APK 实测：`iDeskTodo-debug.apk` 210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`（均已回填官网下载区）。
 
 ---
 
@@ -172,7 +174,9 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 
 - 安卓端为 debug 签名 APK
 - 安卓端暂无可用于展示的真机界面截图，官网界面预览只放桌面端截图，未使用占位图
-- PC 端 Web 接口为明文 HTTP 且默认只监听 `127.0.0.1`，没有鉴权：不要改绑 `0.0.0.0` 暴露到局域网，否则同网段任何人都能读写待办
+- PC 端 Web 接口为明文 HTTP 且**没有鉴权**：默认只监听 `127.0.0.1`；只有打开「允许手机访问（同一 Wi-Fi）」才会绑到 `0.0.0.0`，此时同一网段的任何设备都能读写待办，请在可信网络内使用，用完即关
+- 手机端「PC 直连同步」依赖上面的开关，未开启时手机连不上，只会有中文提示，不会动本机数据；两端需在同一 Wi-Fi，且 Windows 防火墙需放行该端口
+- 安卓端「PC 直连同步」已完成编译与静态自检，但当前无在线安卓设备，**未做真机联调**；旧「联机同步」链路未改
 - 端口 `8787` 被其他程序占用时，服务会自动顺延到 8788 及之后；此时网页版里要填实际端口（设置面板可复制当前地址）
 - Web 版尚未实现与桌面端 `todos.json` 文件直接读写（浏览器沙箱限制），只能通过 HTTP 接口交换
 
