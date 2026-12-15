@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iDeskTodo Web 版 · 待办清单</title>
+<meta name="description" content="iDeskTodo 网页版：浏览器里直接用的待办清单，数据存 localStorage，可连接 PC 端 HTTP 接口同步。" />
+<meta name="theme-color" content="#32A453" />
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="shortcut icon" href="../assets/favicon.ico" />
+<style>
+  :root{
+    --brand:#32A453;
+    --brand-soft:rgba(50,164,83,.14);
+    --brand-line:rgba(50,164,83,.34);
+    --bg:#0d1210;
+    --bg-2:#101714;
+    --panel:#141b18;
+    --panel-2:#182120;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#eaf1ec;
+    --text-2:#aab8b0;
+    --text-3:#7d8c84;
+    --red:#FF4D4F;
+    --orange:#FF9448;
+    --blue:#4F9DFF;
+    --green-tag:#5FD08A;
+    --radius:16px;
+    --shadow:0 20px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace}
+
+  /* top bar */
+  .topbar{
+    position:sticky;top:0;z-index:30;background:rgba(13,18,16,.9);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:980px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:14px}
+  .back{
+    display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text-2);
+    padding:7px 12px;border:1px solid var(--line-strong);border-radius:999px;
+  }
+  .back:hover{color:var(--text);border-color:var(--brand-line)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650}
+  .brand img{width:26px;height:26px;border-radius:8px}
+  .brand span.tag{font-size:11.5px;color:#b7e6c6;background:var(--brand-soft);border:1px solid var(--brand-line);padding:2px 8px;border-radius:999px;font-weight:600}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .state{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);
+    border:1px solid var(--line-strong);padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.02)
+  }
+  .state i{width:7px;height:7px;border-radius:50%;background:var(--text-3);display:inline-block}
+  .state.ok i{background:var(--brand);box-shadow:0 0 0 3px rgba(50,164,83,.18)}
+  .state.ok{color:#b7e6c6;border-color:var(--brand-line)}
+  .state.err i{background:var(--red)}
+  .state.err{color:#ffb3b3;border-color:rgba(255,77,79,.34)}
+
+  .shell{max-width:980px;margin:0 auto;padding:26px 20px 90px}
+
+  /* sync panel */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px}
+  .panel.hidden{display:none}
+  .panel h2{margin:0 0 4px;font-size:14.5px;font-weight:650}
+  .panel .hint{margin:0 0 14px;font-size:12.8px;color:var(--text-3)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text-3)}
+  input[type=text],input[type=date],select,textarea{
+    background:#0f1613;border:1px solid var(--line-strong);border-radius:10px;color:var(--text);
+    padding:9px 11px;outline:none;
+  }
+  input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{border-color:var(--brand-line);box-shadow:0 0 0 3px rgba(50,164,83,.12)}
+  .grow{flex:1;min-width:220px}
+  .grow input{width:100%}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;
+    border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:13.5px;font-weight:600;
+  }
+  .btn:hover{border-color:var(--brand-line);background:rgba(255,255,255,.03)}
+  .btn.primary{background:var(--brand);border-color:transparent;color:#06120a}
+  .btn.primary:hover{background:#3ab35d}
+  .btn.small{padding:6px 11px;font-size:12.5px;font-weight:500;color:var(--text-2)}
+  .btn.danger{color:#ffb3b3;border-color:rgba(255,77,79,.3)}
+  .switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);user-select:none;cursor:pointer}
+  .switch input{appearance:none;width:36px;height:20px;border-radius:999px;background:#25302b;position:relative;transition:background .15s ease;cursor:pointer;border:none;outline:none}
+  .switch input:checked{background:var(--brand)}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s ease}
+  .switch input:checked::after{transform:translateX(16px)}
+  .log{margin-top:12px;font-size:12.4px;color:var(--text-3);display:grid;gap:3px;max-height:104px;overflow:auto}
+  .log div span{color:var(--text-3);margin-right:8px}
+  .log div.err{color:#ffb3b3}
+  .log div.ok{color:#9fe3b7}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .stat b{display:block;font-size:22px;line-height:1.25;font-weight:700}
+  .stat span{font-size:12.5px;color:var(--text-3)}
+  .stat.warn b{color:var(--red)}
+  .stat.good b{color:var(--brand)}
+
+  /* composer */
+  .composer{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+  .composer .line1{display:flex;gap:10px;flex-wrap:wrap}
+  .composer .line1 input[type=text]{flex:1;min-width:180px}
+  .composer .line2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .composer .line2 .field{flex:1;min-width:120px}
+  .composer .line2 .field input,.composer .line2 .field select{width:100%}
+
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .segs{display:inline-flex;background:#0f1613;border:1px solid var(--line-strong);border-radius:999px;padding:3px}
+  .segs button{border:none;background:transparent;color:var(--text-2);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600}
+  .segs button.on{background:var(--brand);color:#06120a}
+  .toolbar .spacer{flex:1}
+  #search{width:170px}
+
+  /* list */
+  .list{display:grid;gap:10px}
+  .item{
+    display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--panel);
+    border:1px solid var(--line);border-radius:14px;transition:border-color .15s ease,opacity .2s ease;
+  }
+  .item:hover{border-color:var(--line-strong)}
+  .item.done{opacity:.62}
+  .item.overdue{border-color:rgba(255,77,79,.28)}
+  .check{
+    flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:1.6px solid var(--line-strong);
+    background:transparent;display:grid;place-items:center;color:#06120a;font-size:12px;line-height:1;padding:0;
+  }
+  .check:hover{border-color:var(--brand)}
+  .item.done .check{background:var(--brand);border-color:var(--brand);color:#06120a}
+  .body{flex:1;min-width:0}
+  .title{font-size:14.8px;font-weight:600;word-break:break-word}
+  .item.done .title{text-decoration:line-through;color:var(--text-2)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12.4px;color:var(--text-3)}
+  .meta em{font-style:normal;color:var(--red)}
+  .note-line{margin-top:6px;font-size:12.8px;color:var(--text-2);word-break:break-word}
+  .prio{
+    flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em;margin-top:1px;
+  }
+  .prio.urgent{color:#ffd0d0;background:rgba(255,77,79,.16);border:1px solid rgba(255,77,79,.34)}
+  .prio.high{color:#ffdcc2;background:rgba(255,148,72,.15);border:1px solid rgba(255,148,72,.32)}
+  .prio.normal{color:#cfe3ff;background:rgba(79,157,255,.14);border:1px solid rgba(79,157,255,.3)}
+  .prio.low{color:#c8f0d6;background:rgba(95,208,138,.14);border:1px solid rgba(95,208,138,.3)}
+  .ops{display:flex;gap:4px;flex:none}
+  .icon-btn{
+    width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-3);
+    display:grid;place-items:center;font-size:13px
+  }
+  .icon-btn:hover{color:var(--text);background:rgba(255,255,255,.05);border-color:var(--line)}
+  .icon-btn.del:hover{color:#ffb3b3;border-color:rgba(255,77,79,.3)}
+
+  .empty{text-align:center;padding:56px 20px;color:var(--text-3)}
+  .empty svg{opacity:.5;margin-bottom:12px}
+  .empty p{margin:0;font-size:14px}
+
+  .foot-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:12.8px;color:var(--text-3);align-items:center}
+  .foot-actions .spacer{flex:1}
+  .tip{margin-top:8px;font-size:12.4px;color:var(--text-3)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,6,.66);backdrop-filter:blur(3px)}
+  .modal.open{display:flex}
+  .modal-card{width:100%;max-width:520px;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:18px;box-shadow:var(--shadow);padding:22px;max-height:88vh;overflow:auto}
+  .modal-card h3{margin:0 0 4px;font-size:16.5px}
+  .modal-card .hint{margin:0 0 16px;font-size:12.5px;color:var(--text-3)}
+  .form{display:grid;gap:12px}
+  .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text-3)}
+  .form input[type=text],.form input[type=date],.form select,.form textarea{width:100%}
+  .form textarea{min-height:62px;resize:vertical}
+  .modal-ops{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+  @media (max-width:680px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .form .two{grid-template-columns:1fr}
+    .brand span.tag{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="../index.html">← 返回官网</a>
+    <div class="brand">
+      <img src="../assets/logo-256.png" alt="iDeskTodo" />
+      iDeskTodo <span class="tag">Web 版</span>
+    </div>
+    <div class="top-right">
+      <span class="state" id="state"><i></i><span id="stateText">本地离线</span></span>
+      <button class="btn small" id="panelToggle" type="button">连接 PC 端</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- 联机对接面板 -->
+  <section class="panel hidden" id="panel">
+    <h2>连接 PC 端待办服务</h2>
+    <p class="hint">填写 PC 端服务地址后点「连接」：先做健康检查，再拉取清单。连接失败不影响本地离线使用。跨域访问需 PC 端响应带 <span class="mono">Access-Control-Allow-Origin</span> 并允许 GET / POST / OPTIONS。</p>
+    <div class="row">
+      <div class="field grow">
+        <span>服务地址</span>
+        <input type="text" id="baseUrl" value="http://127.0.0.1:8787" spellcheck="false" placeholder="http://127.0.0.1:8787" />
+      </div>
+      <button class="btn primary" id="btnConnect" type="button">连接</button>
+      <button class="btn" id="btnPull" type="button">拉取</button>
+      <button class="btn" id="btnPush" type="button">推送到 PC</button>
+      <button class="btn" id="btnSync" type="button">双向同步</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="switch"><input type="checkbox" id="autoPoll" />自动轮询</label>
+      <div class="field" style="min-width:120px">
+        <select id="pollSec">
+          <option value="10">每 10 秒</option>
+          <option value="30" selected>每 30 秒</option>
+          <option value="60">每 60 秒</option>
+        </select>
+      </div>
+      <span class="tip" style="margin:0">接口：GET /api/health · GET /api/todos · POST /api/todos</span>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <!-- 统计 -->
+  <div class="stats">
+    <div class="stat"><b id="sAll">0</b><span>全部待办</span></div>
+    <div class="stat"><b id="sUndone">0</b><span>未完成</span></div>
+    <div class="stat warn"><b id="sOverdue">0</b><span>已逾期</span></div>
+    <div class="stat good"><b id="sDone">0</b><span>已完成</span></div>
+  </div>
+
+  <!-- 快速新增 -->
+  <div class="composer">
+    <div class="line1">
+      <input type="text" id="quickTitle" placeholder="添加一条待办，回车即可保存" maxlength="200" />
+      <button class="btn primary" id="btnQuickAdd" type="button">添加</button>
+    </div>
+    <div class="line2">
+      <div class="field"><span>紧急程度</span>
+        <select id="quickPrio">
+          <option value="normal" selected>中</option>
+          <option value="urgent">紧急</option>
+          <option value="high">高</option>
+          <option value="low">低</option>
+        </select>
+      </div>
+      <div class="field"><span>截止日期</span><input type="date" id="quickDue" /></div>
+      <div class="field"><span>对接人</span><input type="text" id="quickContact" placeholder="可留空" /></div>
+    </div>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="toolbar">
+    <div class="segs" id="filters">
+      <button type="button" data-filter="all" class="on">全部</button>
+      <button type="button" data-filter="undone">未完成</button>
+      <button type="button" data-filter="done">已完成</button>
+    </div>
+    <div class="spacer"></div>
+    <select id="sortBy">
+      <option value="due">按到期日升序</option>
+      <option value="dueDesc">按到期日降序</option>
+      <option value="priority">按紧急程度</option>
+      <option value="created">按创建时间</option>
+    </select>
+    <input type="text" id="search" placeholder="搜索标题/备注" />
+  </div>
+
+  <!-- 列表 -->
+  <div class="list" id="list"></div>
+
+  <div class="foot-actions">
+    <span id="storeInfo">数据保存在浏览器 localStorage</span>
+    <span class="spacer"></span>
+    <button class="btn small" id="btnExport" type="button">导出 JSON</button>
+    <button class="btn small" id="btnImport" type="button">导入 JSON</button>
+    <button class="btn small danger" id="btnClear" type="button">清空本地数据</button>
+    <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+  </div>
+  <p class="tip">字段与桌面端 todos.json 对齐：id / title / contact / note / start_date / due_date / done / priority / created_at / updated_at，另含可选 done_note、done_at。</p>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3 id="modalTitle">编辑待办</h3>
+    <p class="hint">日期格式 yyyy-MM-dd，留空表示不设置。</p>
+    <div class="form">
+      <label>标题
+        <input type="text" id="fTitle" maxlength="200" placeholder="这一条待办要做的事" />
+      </label>
+      <div class="two">
+        <label>对接人
+          <input type="text" id="fContact" placeholder="可留空" />
+        </label>
+        <label>紧急程度
+          <select id="fPriority">
+            <option value="urgent">紧急</option>
+            <option value="high">高</option>
+            <option value="normal" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+      </div>
+      <div class="two">
+        <label>开始日期
+          <input type="date" id="fStart" />
+        </label>
+        <label>截止日期
+          <input type="date" id="fDue" />
+        </label>
+      </div>
+      <label>备注
+        <textarea id="fNote" placeholder="补充说明"></textarea>
+      </label>
+      <label>完成备注
+        <textarea id="fDoneNote" placeholder="完成后填写，可留空"></textarea>
+      </label>
+    </div>
+    <div class="modal-ops">
+      <button class="btn" id="btnCancel" type="button">取消</button>
+      <button class="btn primary" id="btnSave" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LS_KEY = "idesktodo.web.v1";
+  var PRIORITIES = [
+    { key: "urgent", label: "紧急", weight: 4 },
+    { key: "high", label: "高", weight: 3 },
+    { key: "normal", label: "中", weight: 2 },
+    { key: "low", label: "低", weight: 1 }
+  ];
+  var PRIORITY_ALIAS = {
+    urgent: "urgent", "紧急": "urgent", p0: "urgent", highest: "urgent",
+    high: "high", "高": "high", hi: "high", important: "high",
+    normal: "normal", "中": "normal", mid: "normal", medium: "normal",
+    low: "low", "低": "low", lo: "low"
+  };
+
+  var state = {
+    items: [],
+    dirty: {},
+    filter: "all",
+    sort: "due",
+    keyword: "",
+    editingId: null,
+    connected: false,
+    baseUrl: "http://127.0.0.1:8787",
+    autoPoll: false,
+    pollSec: 30,
+    timer: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function nowSec() { return Math.floor(Date.now() / 1000); }
+  function uid() {
+    return "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function prioOf(key) {
+    var k = PRIORITY_ALIAS[String(key == null ? "" : key).trim().toLowerCase()] || PRIORITY_ALIAS[String(key == null ? "" : key).trim()] || "normal";
+    for (var i = 0; i < PRIORITIES.length; i++) {
+      if (PRIORITIES[i].key === k) return PRIORITIES[i];
+    }
+    return PRIORITIES[2];
+  }
+  function numOf(v) {
+    if (typeof v === "number" && isFinite(v)) return v;
+    var n = parseInt(String(v == null ? "" : v), 10);
+    return isFinite(n) ? n : 0;
+  }
+  function dateOnly(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[1] + "-" + m[2] + "-" + m[3] : "";
+  }
+
+  /* ---------- 数据模型：对齐桌面端 todos.json 条目 ---------- */
+  function makeItem(raw) {
+    raw = raw || {};
+    var t = nowSec();
+    return {
+      id: raw.id ? String(raw.id) : uid(),
+      title: raw.title == null ? "" : String(raw.title),
+      contact: raw.contact == null ? "" : String(raw.contact),
+      note: raw.note == null ? "" : String(raw.note),
+      start_date: dateOnly(raw.start_date),
+      due_date: dateOnly(raw.due_date),
+      done: raw.done === true || raw.done === 1 || raw.done === "true",
+      priority: prioOf(raw.priority).key,
+      created_at: numOf(raw.created_at) || t,
+      updated_at: numOf(raw.updated_at) || numOf(raw.created_at) || t
+    };
+  }
+  function withOptional(item, raw) {
+    raw = raw || {};
+    if (raw.done_note) item.done_note = String(raw.done_note);
+    if (raw.done_at) item.done_at = numOf(raw.done_at);
+    return item;
+  }
+  /* 兼容服务端可能返回的别名字段（如安卓端 assignee / due / remark / prio） */
+  function normalizeRemote(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var src = {};
+    src.id = raw.id != null ? raw.id : (raw.todo_id != null ? raw.todo_id : raw.uuid);
+    src.title = raw.title != null ? raw.title : (raw.name != null ? raw.name : raw.text);
+    src.contact = raw.contact != null ? raw.contact : (raw.assignee != null ? raw.assignee : raw.owner);
+    src.note = raw.note != null ? raw.note : (raw.remark != null ? raw.remark : raw.memo);
+    src.start_date = raw.start_date != null ? raw.start_date : raw.start;
+    src.due_date = raw.due_date != null ? raw.due_date : (raw.due != null ? raw.due : raw.deadline);
+    src.done = raw.done != null ? raw.done : (raw.completed != null ? raw.completed : raw.is_done);
+    src.priority = raw.priority != null ? raw.priority : (raw.prio != null ? raw.prio : raw.level);
+    src.created_at = raw.created_at != null ? raw.created_at : raw.created;
+    src.updated_at = raw.updated_at != null ? raw.updated_at : (raw.updated != null ? raw.updated : raw.modified_at);
+    src.done_note = raw.done_note != null ? raw.done_note : raw.finish_note;
+    src.done_at = raw.done_at;
+    if (!src.id && !src.title) return null;
+    return withOptional(makeItem(src), src);
+  }
+
+  /* ---------- 本地存储 ---------- */
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_KEY); } catch (e) { raw = null; }
+    if (!raw) { state.items = []; return; }
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    var arr = [];
+    if (Array.isArray(obj)) arr = obj;
+    else if (obj && Array.isArray(obj.items)) arr = obj.items;
+    else if (obj && Array.isArray(obj.todos)) arr = obj.todos;
+    state.items = arr.map(function (r) { return normalizeRemote(r) || null; }).filter(function (x) { return !!x; });
+    if (obj && obj.sync && typeof obj.sync === "object") {
+      if (obj.sync.baseUrl) state.baseUrl = String(obj.sync.baseUrl);
+      state.autoPoll = obj.sync.autoPoll === true;
+      if (obj.sync.pollSec) state.pollSec = numOf(obj.sync.pollSec) || 30;
+    }
+    if (obj && obj.dirty && typeof obj.dirty === "object") state.dirty = obj.dirty;
+  }
+  function save() {
+    var payload = {
+      version: 3,
+      app: "iDeskTodo",
+      exported_at: todayStr(),
+      items: state.items.map(function (it) {
+        var o = {
+          id: it.id, title: it.title, contact: it.contact, note: it.note,
+          start_date: it.start_date, due_date: it.due_date, done: it.done,
+          priority: it.priority, created_at: it.created_at, updated_at: it.updated_at
+        };
+        if (it.done_note) o.done_note = it.done_note;
+        if (it.done_at) o.done_at = it.done_at;
+        return o;
+      }),
+      dirty: state.dirty,
+      sync: { baseUrl: state.baseUrl, autoPoll: state.autoPoll, pollSec: state.pollSec }
+    };
+    try { localStorage.setItem(LS_KEY, JSON.stringify(payload)); }
+    catch (e) { logLine("本地存储写入失败：" + e.message, "err"); }
+  }
+  function findIndex(id) {
+    for (var i = 0; i < state.items.length; i++) { if (state.items[i].id === id) return i; }
+    return -1;
+  }
+  function markDirty(id) {
+    state.dirty[id] = nowSec();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function isOverdue(it) {
+    return !it.done && it.due_date && it.due_date < todayStr();
+  }
+  function sortedVisible() {
+    var kw = state.keyword.trim().toLowerCase();
+    var arr = state.items.filter(function (it) {
+      if (state.filter === "undone" && it.done) return false;
+      if (state.filter === "done" && !it.done) return false;
+      if (!kw) return true;
+      return (it.title + " " + it.note + " " + it.contact).toLowerCase().indexOf(kw) >= 0;
+    });
+    var s = state.sort;
+    arr.sort(function (a, b) {
+      if (s === "due" || s === "dueDesc") {
+        var ad = a.due_date || "9999-99-99", bd = b.due_date || "9999-99-99";
+        if (ad !== bd) return s === "due" ? (ad < bd ? -1 : 1) : (ad > bd ? -1 : 1);
+        return prioOf(b.priority).weight - prioOf(a.priority).weight;
+      }
+      if (s === "priority") {
+        var w = prioOf(b.priority).weight - prioOf(a.priority).weight;
+        if (w !== 0) return w;
+        var ad2 = a.due_date || "9999-99-99", bd2 = b.due_date || "9999-99-99";
+        return ad2 < bd2 ? -1 : (ad2 > bd2 ? 1 : 0);
+      }
+      return (b.created_at || 0) - (a.created_at || 0);
+    });
+    return arr;
+  }
+  function render() {
+    var all = state.items.length;
+    var undone = 0, done = 0, overdue = 0;
+    state.items.forEach(function (it) {
+      if (it.done) done++; else undone++;
+      if (isOverdue(it)) overdue++;
+    });
+    $("sAll").textContent = all;
+    $("sUndone").textContent = undone;
+    $("sOverdue").textContent = overdue;
+    $("sDone").textContent = done;
+    $("storeInfo").textContent = "本机 " + all + " 条 · 数据保存在浏览器 localStorage";
+
+    var arr = sortedVisible();
+    var box = $("list");
+    if (!arr.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+        '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#32A453" stroke-width="1.4"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h5"/></svg>' +
+        '<p>' + (state.keyword ? "没有匹配「" + esc(state.keyword) + "」的待办" : "还没有待办，上面输入一条试试") + '</p>' +
+        "</div>";
+      return;
+    }
+    var html = arr.map(function (it) {
+      var p = prioOf(it.priority);
+      var cls = "item" + (it.done ? " done" : "") + (isOverdue(it) ? " overdue" : "");
+      var meta = [];
+      if (it.due_date) {
+        meta.push('<span>截止 ' + esc(it.due_date) + (isOverdue(it) ? ' <em>· 已逾期</em>' : "") + "</span>");
+      } else {
+        meta.push("<span>未设截止</span>");
+      }
+      if (it.start_date) meta.push("<span>开始 " + esc(it.start_date) + "</span>");
+      if (it.contact) meta.push("<span>对接 " + esc(it.contact) + "</span>");
+      var noteHtml = it.note ? '<div class="note-line">' + esc(it.note) + "</div>" : "";
+      var doneNote = it.done_note ? '<div class="note-line">完成备注：' + esc(it.done_note) + "</div>" : "";
+      return '<div class="' + cls + '" data-id="' + esc(it.id) + '">' +
+        '<button class="check" type="button" data-act="toggle" title="' + (it.done ? "标为未完成" : "标为已完成") + '">' + (it.done ? "✓" : "") + "</button>" +
+        '<div class="body">' +
+          '<div class="title">' + esc(it.title || "未命名") + "</div>" +
+          '<div class="meta">' + meta.join("") + "</div>" +
+          noteHtml + doneNote +
+        "</div>" +
+        '<span class="prio ' + p.key + '">' + p.label + "</span>" +
+        '<div class="ops">' +
+          '<button class="icon-btn" type="button" data-act="edit" title="编辑">✎</button>' +
+          '<button class="icon-btn del" type="button" data-act="del" title="删除">✕</button>' +
+        "</div>" +
+      "</div>";
+    }).join("");
+    box.innerHTML = html;
+  }
+
+  /* ---------- 交互 ---------- */
+  function addQuick() {
+    var t = $("quickTitle").value.trim();
+    if (!t) { $("quickTitle").focus(); return; }
+    var t0 = nowSec();
+    var item = withOptional(makeItem({
+      title: t,
+      contact: $("quickContact").value.trim(),
+      due_date: $("quickDue").value,
+      priority: $("quickPrio").value,
+      created_at: t0,
+      updated_at: t0
+    }), {});
+    state.items.push(item);
+    markDirty(item.id);
+    save(); render();
+    $("quickTitle").value = ""; $("quickDue").value = ""; $("quickContact").value = "";
+    $("quickTitle").focus();
+  }
+  function toggleDone(id) {
+    var i = findIndex(id); if (i < 0) return;
+    var it = state.items[i];
+    it.done = !it.done;
+    it.updated_at = nowSec();
+    if (it.done) it.done_at = nowSec();
+    markDirty(id);
+    save(); render();
+  }
+  function removeItem(id) {
+    var i = findIndex(id); if (i < 0) return;
+    var it = state.items[i];
+    if (!window.confirm("确定删除「" + (it.title || "未命名") + "」？此操作只影响本机 localStorage。")) return;
+    state.items.splice(i, 1);
+    delete state.dirty[id];
+    save(); render();
+    logLine("已删除本地条目：" + (it.title || it.id));
+  }
+  function openEditor(id) {
+    var it = null;
+    if (id) { var i = findIndex(id); it = i >= 0 ? state.items[i] : null; }
+    state.editingId = it ? it.id : null;
+    $("modalTitle").textContent = it ? "编辑待办" : "新建待办";
+    $("fTitle").value = it ? it.title : "";
+    $("fContact").value = it ? it.contact : "";
+    $("fPriority").value = it ? prioOf(it.priority).key : "normal";
+    $("fStart").value = it ? it.start_date : "";
+    $("fDue").value = it ? it.due_date : "";
+    $("fNote").value = it ? it.note : "";
+    $("fDoneNote").value = it && it.done_note ? it.done_note : "";
+    $("modal").classList.add("open");
+    $("fTitle").focus();
+  }
+  function closeEditor() { $("modal").classList.remove("open"); state.editingId = null; }
+  function saveEditor() {
+    var title = $("fTitle").value.trim();
+    if (!title) { alert("标题不能为空"); $("fTitle").focus(); return; }
+    var payload = {
+      title: title,
+      contact: $("fContact").value.trim(),
+      note: $("fNote").value.trim(),
+      start_date: $("fStart").value,
+      due_date: $("fDue").value,
+      priority: $("fPriority").value
+    };
+    var doneNote = $("fDoneNote").value.trim();
+    if (state.editingId) {
+      var i = findIndex(state.editingId);
+      if (i >= 0) {
+        var it = state.items[i];
+        it.title = payload.title; it.contact = payload.contact; it.note = payload.note;
+        it.start_date = dateOnly(payload.start_date); it.due_date = dateOnly(payload.due_date);
+        it.priority = prioOf(payload.priority).key;
+        it.updated_at = nowSec();
+        if (doneNote) it.done_note = doneNote; else delete it.done_note;
+        markDirty(it.id);
+      }
+    } else {
+      var t0 = nowSec();
+      var raw = makeItem({
+        title: payload.title, contact: payload.contact, note: payload.note,
+        start_date: payload.start_date, due_date: payload.due_date,
+        priority: payload.priority, created_at: t0, updated_at: t0
+      });
+      var item = withOptional(raw, doneNote ? { done_note: doneNote } : {});
+      state.items.push(item);
+      markDirty(item.id);
+    }
+    save(); render(); closeEditor();
+  }
+
+  /* ---------- 联机对接 ---------- */
+  function logLine(msg, cls) {
+    var box = $("log");
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    var t = new Date();
+    d.innerHTML = "<span class='mono'>" + pad(t.getHours()) + ":" + pad(t.getMinutes()) + ":" + pad(t.getSeconds()) + "</span>" + esc(msg);
+    box.insertBefore(d, box.firstChild);
+    while (box.children.length > 8) box.removeChild(box.lastChild);
+  }
+  function setState(mode, text) {
+    var el = $("state");
+    el.className = "state" + (mode ? " " + mode : "");
+    $("stateText").textContent = text;
+  }
+  function baseUrl() {
+    var v = $("baseUrl").value.trim() || "http://127.0.0.1:8787";
+    v = v.replace(/\/+$/, "");
+    if (!/^https?:\/\//i.test(v)) v = "http://" + v;
+    return v;
+  }
+  function fetchJson(url, opts, timeoutMs) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = null;
+    var o = opts || {};
+    o.cache = "no-store";
+    if (ctrl) {
+      o.signal = ctrl.signal;
+      timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 5000);
+    }
+    return fetch(url, o).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var err = new Error("HTTP " + res.status + (data && (data.message || data.error) ? " · " + (data.message || data.error) : ""));
+          err.status = res.status; err.data = data;
+          throw err;
+        }
+        return data == null ? {} : data;
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      var msg = e && e.name === "AbortError" ? "请求超时" : ((e && e.message) || "网络错误");
+      var err2 = new Error(msg); err2.network = true; throw err2;
+    });
+  }
+  function pickItems(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (!payload || typeof payload !== "object") return [];
+    if (Array.isArray(payload.items)) return payload.items;
+    if (Array.isArray(payload.todos)) return payload.todos;
+    if (Array.isArray(payload.list)) return payload.list;
+    if (payload.data) {
+      if (Array.isArray(payload.data)) return payload.data;
+      if (Array.isArray(payload.data.items)) return payload.data.items;
+    }
+    return [];
+  }
+  function normalizeBaseForStore() {
+    state.baseUrl = baseUrl();
+    $("baseUrl").value = state.baseUrl;
+  }
+
+  function connect() {
+    normalizeBaseForStore();
+    var url = state.baseUrl + "/api/health";
+    logLine("GET " + url);
+    setState("", "连接中…");
+    return fetchJson(url, { method: "GET" }, 5000).then(function (data) {
+      state.connected = true;
+      setState("ok", "已连接 PC 端");
+      var extra = "";
+      if (data && typeof data === "object") {
+        if (data.ok !== undefined) extra += " ok=" + data.ok;
+        if (data.version) extra += " version=" + data.version;
+        if (data.time) extra += " time=" + data.time;
+      }
+      logLine("健康检查通过" + extra, "ok");
+      save();
+      return pull(true);
+    }).catch(function (e) {
+      state.connected = false;
+      setState("err", "连接失败");
+      logLine("健康检查失败：" + e.message + "（本地数据不受影响，可继续离线使用）", "err");
+      save();
+    });
+  }
+
+  function pull(silent) {
+    var url = state.baseUrl + "/api/todos";
+    if (!silent) logLine("GET " + url);
+    return fetchJson(url, { method: "GET" }, 7000).then(function (data) {
+      var arr = pickItems(data);
+      var added = 0, updated = 0;
+      arr.forEach(function (raw) {
+        var remote = normalizeRemote(raw);
+        if (!remote) return;
+        var i = findIndex(remote.id);
+        if (i < 0) {
+          state.items.push(remote);
+          added++;
+        } else if (numOf(remote.updated_at) > numOf(state.items[i].updated_at)) {
+          state.items[i] = remote;
+          delete state.dirty[remote.id];
+          updated++;
+        }
+      });
+      state.connected = true;
+      setState("ok", "已连接 PC 端");
+      save(); render();
+      logLine("拉取完成：服务端 " + arr.length + " 条，新增 " + added + "，更新 " + updated, "ok");
+      return { added: added, updated: updated, total: arr.length };
+    }).catch(function (e) {
+      state.connected = false;
+      setState("err", "拉取失败");
+      logLine("拉取失败：" + e.message, "err");
+      throw e;
+    });
+  }
+
+  function push(silent) {
+    var pending = state.items.filter(function (it) { return !!state.dirty[it.id]; });
+    if (!pending.length) {
+      if (!silent) logLine("没有待推送的本地变更");
+      return Promise.resolve({ sent: 0 });
+    }
+    var url = state.baseUrl + "/api/todos";
+    var sent = 0, failed = 0;
+    var chain = Promise.resolve();
+    pending.forEach(function (it) {
+      chain = chain.then(function () {
+        var body = {
+          id: it.id, title: it.title, contact: it.contact, note: it.note,
+          start_date: it.start_date, due_date: it.due_date, done: it.done,
+          priority: it.priority, created_at: it.created_at, updated_at: it.updated_at
+        };
+        if (it.done_note) body.done_note = it.done_note;
+        if (it.done_at) body.done_at = it.done_at;
+        return fetchJson(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }, 7000).then(function () {
+          delete state.dirty[it.id];
+          sent++;
+        }).catch(function (e) {
+          failed++;
+          logLine("推送「" + (it.title || it.id) + "」失败：" + e.message, "err");
+        });
+      });
+    });
+    if (!silent) logLine("POST " + url + " · 待推送 " + pending.length + " 条");
+    return chain.then(function () {
+      save(); render();
+      if (sent) logLine("推送完成 " + sent + " 条" + (failed ? "，失败 " + failed + " 条（已保留待重试）" : ""), failed ? "err" : "ok");
+      return { sent: sent, failed: failed };
+    });
+  }
+
+  function syncNow() {
+    normalizeBaseForStore();
+    logLine("开始双向同步…");
+    return connect().then(function () {
+      return push(true);
+    }).then(function (r) {
+      if (r && r.sent) logLine("已推送 " + r.sent + " 条本地变更", "ok");
+    }).catch(function () { /* 已在各步骤记录日志 */ });
+  }
+
+  function startPoll() {
+    stopPoll();
+    if (!state.autoPoll) return;
+    state.timer = setInterval(function () {
+      if (!state.autoPoll) return;
+      pull(true).catch(function () { /* 静默轮询失败不打扰 */ });
+      push(true).catch(function () {});
+    }, state.pollSec * 1000);
+    logLine("自动轮询已开启，间隔 " + state.pollSec + " 秒");
+  }
+  function stopPoll() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  }
+
+  /* ---------- 导入导出 ---------- */
+  function exportJson() {
+    var payload = {
+      version: 3, app: "iDeskTodo", exported_at: todayStr(),
+      items: state.items.map(function (it) {
+        var o = {
+          id: it.id, title: it.title, contact: it.contact, note: it.note,
+          start_date: it.start_date, due_date: it.due_date, done: it.done,
+          priority: it.priority, created_at: it.created_at, updated_at: it.updated_at
+        };
+        if (it.done_note) o.done_note = it.done_note;
+        if (it.done_at) o.done_at = it.done_at;
+        return o;
+      })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "idesktodo-web-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    logLine("已导出 " + payload.items.length + " 条为 JSON");
+  }
+  function importJson(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj = null;
+      try { obj = JSON.parse(String(reader.result)); } catch (e) { alert("不是合法的 JSON 文件"); return; }
+      var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.items) ? obj.items : null);
+      if (!arr) { alert("JSON 结构里没有 items 数组"); return; }
+      var ok = 0;
+      arr.forEach(function (raw) {
+        var it = normalizeRemote(raw);
+        if (!it) return;
+        var i = findIndex(it.id);
+        if (i < 0) { state.items.push(it); ok++; }
+        else if (numOf(it.updated_at) >= numOf(state.items[i].updated_at)) { state.items[i] = it; ok++; }
+      });
+      save(); render();
+      logLine("导入完成，合并/更新 " + ok + " 条", "ok");
+    };
+    reader.readAsText(file);
+  }
+  function clearAll() {
+    if (!state.items.length) { logLine("本地没有数据可清空"); return; }
+    if (!window.confirm("将清空浏览器里保存的 " + state.items.length + " 条待办（不影响 PC 端与桌面端数据），确定？")) return;
+    state.items = []; state.dirty = {};
+    save(); render();
+    logLine("已清空本地数据");
+  }
+
+  /* ---------- 绑定 ---------- */
+  function bind() {
+    $("panelToggle").addEventListener("click", function () {
+      $("panel").classList.toggle("hidden");
+    });
+    $("btnQuickAdd").addEventListener("click", addQuick);
+    $("quickTitle").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addQuick(); }
+    });
+    $("filters").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-filter]") : null;
+      if (!b) return;
+      state.filter = b.getAttribute("data-filter");
+      Array.prototype.forEach.call($("filters").children, function (c) { c.classList.remove("on"); });
+      b.classList.add("on");
+      render();
+    });
+    $("sortBy").addEventListener("change", function () { state.sort = this.value; render(); });
+    $("search").addEventListener("input", function () { state.keyword = this.value; render(); });
+
+    $("list").addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
+      var row = e.target.closest ? e.target.closest(".item") : null;
+      if (!row) return;
+      var id = row.getAttribute("data-id");
+      if (btn) {
+        var act = btn.getAttribute("data-act");
+        if (act === "toggle") toggleDone(id);
+        else if (act === "edit") openEditor(id);
+        else if (act === "del") removeItem(id);
+        return;
+      }
+      openEditor(id);
+    });
+
+    $("btnCancel").addEventListener("click", closeEditor);
+    $("btnSave").addEventListener("click", saveEditor);
+    $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeEditor(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && $("modal").classList.contains("open")) closeEditor();
+    });
+
+    $("btnConnect").addEventListener("click", function () { connect(); });
+    $("btnPull").addEventListener("click", function () {
+      normalizeBaseForStore();
+      pull(false).catch(function () {});
+    });
+    $("btnPush").addEventListener("click", function () {
+      normalizeBaseForStore();
+      push(false).catch(function () {});
+    });
+    $("btnSync").addEventListener("click", function () { syncNow(); });
+    $("baseUrl").addEventListener("change", function () { normalizeBaseForStore(); save(); });
+    $("autoPoll").addEventListener("change", function () {
+      state.autoPoll = this.checked;
+      save();
+      if (state.autoPoll) startPoll(); else { stopPoll(); logLine("自动轮询已关闭"); }
+    });
+    $("pollSec").addEventListener("change", function () {
+      state.pollSec = numOf(this.value) || 30;
+      save();
+      if (state.autoPoll) startPoll();
+    });
+
+    $("btnExport").addEventListener("click", exportJson);
+    $("btnImport").addEventListener("click", function () { $("fileInput").click(); });
+    $("fileInput").addEventListener("change", function () {
+      if (this.files && this.files[0]) importJson(this.files[0]);
+      this.value = "";
+    });
+    $("btnClear").addEventListener("click", clearAll);
+  }
+
+  function init() {
+    load();
+    bind();
+    $("baseUrl").value = state.baseUrl;
+    $("autoPoll").checked = state.autoPoll;
+    $("pollSec").value = String(state.pollSec);
+    if (state.autoPoll) startPoll();
+    render();
+    setState(state.connected ? "ok" : "", state.connected ? "已连接 PC 端" : "本地离线");
+    logLine("已加载本地 " + state.items.length + " 条待办");
+    if (Object.keys(state.dirty).length) {
+      logLine("有 " + Object.keys(state.dirty).length + " 条本地变更待推送到 PC 端", "err");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
