@@ -166,7 +166,7 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 - PC：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip`
 - Android：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk`
 
-发布时把同名文件上传到 Release 资产即可。当前 PC 包实测：`iDeskTodo-Windows-x64.zip` 26,247,235 字节（约 25.0 MB），SHA256 `BA7C76AD01CB52CA89E1CB45307625681273F3091A8FCCAF8EE72096AE445389`；APK 实测：`iDeskTodo-debug.apk` 210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`（均已回填官网下载区）。
+发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.2.0）实测：`iDeskTodo-Windows-x64.zip` 26,294,196 字节（约 25.1 MiB），SHA256 `618085EE9F8B8EB88E41337B7ED58F29571FF6B2B639A8CA56A98AFA61ACECFF`；APK 实测：`iDeskTodo-debug.apk` 210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
 
 ---
 
@@ -178,6 +178,8 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 - 手机端「PC 直连同步」依赖上面的开关，未开启时手机连不上，只会有中文提示，不会动本机数据；两端需在同一 Wi-Fi，且 Windows 防火墙需放行该端口
 - 安卓端「PC 直连同步」已完成编译与静态自检，但当前无在线安卓设备，**未做真机联调**；旧「联机同步」链路未改
 - 端口 `8787` 被其他程序占用时，服务会自动顺延到 8788 及之后；此时网页版里要填实际端口（设置面板可复制当前地址）
+- PC 端个别环境（安全软件占用目标文件）下原子替换 `*.tmp → 目标` 会失败，1.2.0 起自动降级为覆盖写入，功能不受影响，`app.log` 会记一次「原子替换不可用，后续改用覆盖写入」
+- 独立启动器为 C# 编译的 32/64 位通用 exe，只做「定位本体 + 转发参数 + 启动」，不含业务逻辑；本体目录缺失时弹窗提示
 - Web 版尚未实现与桌面端 `todos.json` 文件直接读写（浏览器沙箱限制），只能通过 HTTP 接口交换
 
 ---

@@ -479,17 +479,17 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.1.0</span></h3>
-          <p class="sub">解压后双击 <span class="mono">iDeskTodo.exe</span> 即可，已内置 Java 运行时，无需另装 JDK。</p>
+          <h3>Windows 桌面端 <span class="ver">v1.2.0</span></h3>
+          <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，约 78 MB 解压后体积）</td></tr>
-            <tr><th>文件大小</th><td><b>26,247,235</b> 字节（约 25.0 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">BA7C76AD01CB52CA89E1CB4530762568<br />1273F3091A8FCCAF8EE72096AE445389</td></tr>
+            <tr><th>文件大小</th><td><b>26,294,196</b> 字节（约 25.1 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">618085EE9F8B8EB88E41337B7ED58F29<br />571FF6B2B639A8CA56A98AFA61ACECFF</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
-          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（iDeskTodo\iDeskTodo.exe + 内置 runtime，共 146 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改；打开「允许手机访问（同一 Wi-Fi）」后改绑 <span class="mono">0.0.0.0</span>，设置面板会直接给出手机要填的地址，如 <span class="mono">192.168.50.39:8788</span>。</div>
+          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（根目录启动器 iDeskTodo.exe + app\iDeskTodo\ 程序本体与内置 runtime，共 150 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。v1.2.0 起根目录提供双击即启动的独立启动器与「创建快捷方式.cmd」（一键在桌面与开始菜单生成带图标快捷方式，指向当前解压位置）。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改；打开「允许手机访问（同一 Wi-Fi）」后改绑 <span class="mono">0.0.0.0</span>，设置面板会显示实际监听地址并直接给出手机要填的地址，如 <span class="mono">192.168.50.39:8788</span>。</div>
         </div>
         <div class="dl-card">
           <h3>Android 原生端 <span class="ver">v1.1.0</span></h3>
@@ -541,6 +541,20 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-18</time>
+          <h4>v1.2.0：独立启动器快捷启动 + 设置内同步状态完善</h4>
+          <ul>
+            <li>Windows 包根目录新增独立启动器 exe：解压后双击根目录 iDeskTodo.exe 即启动，不再需要进入 app\iDeskTodo 子目录找本体；本体缺失时弹窗提示，不静默退出。</li>
+            <li>新增「创建快捷方式.cmd / .ps1」：一键在桌面与开始菜单生成带 iDeskTodo 图标的快捷方式，目标与工作目录自动指向当前解压位置，重复运行覆盖更新。</li>
+            <li>设置面板「Web 联动」补齐同步状态显示：新增「监听」行显示实际绑定地址（127.0.0.1:端口（仅本机）或 0.0.0.0:端口（局域网可访问）），运行状态、当前地址、端口框在开关切换与端口应用后实时同步刷新。</li>
+            <li>「手机填写」地址增加复制反馈（已复制 / 无地址），服务未运行时不再显示无效的局域网地址。</li>
+            <li>修正 settings.json 被外部工具写入 UTF-8 BOM 后被误判损坏并重置设置的问题；启动时自动清理上次异常退出遗留的 *.json.tmp。</li>
+            <li>修正个别环境下保存设置与待办时临时文件替换失败的问题，失败后自动降级为覆盖写入，功能不受影响，仅在 app.log 记一次提示。</li>
+            <li>接口契约与 CORS 头保持不变（/api/health、/api/todos、/api/workbench/manifest、/api/workbench/ping），异常仍只写 app.log 不崩溃；版本升到 1.2.0，应用名与图标不变。</li>
+            <li>已实测：隔离数据目录下开关切换、端口切换、127.0.0.1 与局域网 IP 双地址访问 /api/health 与 /api/todos 均按预期；解压后独立启动器拉起主程序、快捷方式目标路径正确。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-15</time>
           <h4>v1.1.0：手机与电脑同一 Wi-Fi 直连同步</h4>
