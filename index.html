@@ -293,7 +293,7 @@
             <b>下载 Windows 版</b><small>zip 压缩包 · 免装 Java</small>
           </a>
           <a class="btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">
-            <b>下载 Android 版</b><small>APK · 210,784 字节</small>
+            <b>下载 Android 版</b><small>APK · 214,880 字节</small>
           </a>
           <a class="btn" href="web/index.html">
             <b>直接用 Web 版</b><small>免安装 · 浏览器打开</small>
@@ -415,12 +415,12 @@
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
           <h3>可对联机同步</h3>
-          <p>设置里填写服务器地址与配对码即可启用联机同步；服务器不可达时会提示「变更已存本机，联网后自动回传」，不影响离线使用。v1.1.0 起另加「PC 直连同步」，同一 Wi-Fi 下直接连电脑端同步待办。</p>
+          <p>设置里填写服务器地址与配对码即可启用联机同步；服务器不可达时会提示「变更已存本机，联网后自动回传」，不影响离线使用。v1.1.0 起另加「PC 直连同步」，同一 Wi-Fi 下直接连电脑端同步待办；v1.3.0 起电脑端生成 6 位配对码，手机与网页用配对码换 token 后才能读写，配对码可随时重新生成或对单台设备解除配对。</p>
         </div>
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
           <h3>零第三方依赖</h3>
-          <p>纯 Java + Android 系统 API 构建，未引入 AndroidX、Kotlin 或任何第三方库，安装包仅 210,784 字节。</p>
+          <p>纯 Java + Android 系统 API 构建，未引入 AndroidX、Kotlin 或任何第三方库，安装包仅 214,880 字节。</p>
         </div>
         <div class="feat">
           <div class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>
@@ -479,31 +479,31 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.2.0</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.3.1</span></h3>
           <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
-            <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，约 78 MB 解压后体积）</td></tr>
-            <tr><th>文件大小</th><td><b>26,294,196</b> 字节（约 25.1 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">618085EE9F8B8EB88E41337B7ED58F29<br />571FF6B2B639A8CA56A98AFA61ACECFF</td></tr>
+            <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，解压后约 75 MB）</td></tr>
+            <tr><th>文件大小</th><td><b>26,306,990</b> 字节（约 25.1 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">AAB5F14C5CC3FB97D25E380E28F65FB9<br />31C68CB68349554D369C000182045EB8</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
-          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（根目录启动器 iDeskTodo.exe + app\iDeskTodo\ 程序本体与内置 runtime，共 150 个文件）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。v1.2.0 起根目录提供双击即启动的独立启动器与「创建快捷方式.cmd」（一键在桌面与开始菜单生成带图标快捷方式，指向当前解压位置）。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改；打开「允许手机访问（同一 Wi-Fi）」后改绑 <span class="mono">0.0.0.0</span>，设置面板会显示实际监听地址并直接给出手机要填的地址，如 <span class="mono">192.168.50.39:8788</span>。</div>
+          <div class="note">Windows 包由 jpackage 生成 app-image 后整体压缩（根目录启动器 iDeskTodo.exe + app\iDeskTodo\ 程序本体与内置 runtime，共 150 个文件，解压后约 75.1 MB）。上面的大小与 SHA256 取自本机构建产物 <span class="mono">iDeskTodo-Windows-x64.zip</span>，同目录另附 <span class="mono">.sha256</span> 校验文件。v1.2.0 起根目录提供双击即启动的独立启动器与「创建快捷方式.cmd」（一键在桌面与开始菜单生成带图标快捷方式，指向当前解压位置）。内置 Web 联动服务默认监听 <span class="mono">127.0.0.1:8787</span>，端口被占用时自动顺延并在设置面板可改；打开「允许手机访问（同一 Wi-Fi）」后改绑 <span class="mono">0.0.0.0</span>，设置面板会显示实际监听地址并直接给出手机要填的地址，如 <span class="mono">192.168.50.39:8788</span>。<b>v1.3.0 起 Web 联动服务默认要求配对</b>：设置面板「Web 联动」显示 6 位数字配对码，可复制、可重新生成（重新生成后旧配对码与全部已配对设备立即失效），并列出已配对设备（设备名 + 配对时间 + 单台解除）；手机端填配对码换 token 后才能读写待办。</div>
         </div>
         <div class="dl-card">
-          <h3>Android 原生端 <span class="ver">v1.1.0</span></h3>
+          <h3>Android 原生端 <span class="ver">v1.2.0</span></h3>
           <p class="sub">侧载安装，首次安装需允许「安装未知来源应用」。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo.apk</b></td></tr>
-            <tr><th>版本</th><td>versionName 1.1.0 · versionCode 2</td></tr>
-            <tr><th>文件大小</th><td><b>210,784</b> 字节（约 206 KB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">FD4B99F53D61AB10474F8BFF4E8831D7<br />85699BB431F7AA3FE2010B1DAEAC07DA</td></tr>
+            <tr><th>版本</th><td>versionName 1.2.0 · versionCode 3</td></tr>
+            <tr><th>文件大小</th><td><b>214,880</b> 字节（约 210 KB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">2A6D60DC14CCB301E1271A535B7F05EF<br />5DCFAB22B827FD2B3C10839B5EABA562</td></tr>
             <tr><th>系统要求</th><td>Android 7.0 及以上（minSdk 24），targetSdk 34</td></tr>
             <tr><th>包名</th><td class="mono">com.memocross.native</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk">下载 Android 版</a>
-          <div class="note">APK 体积与哈希取自本机构建产物 dist\iDeskTodo-debug.apk，为 debug 签名版本，适合自用与内部分发。v1.1.0 起，设置页新增「PC 直连同步」：手机与电脑连同一个 Wi-Fi，填上电脑端地址（形如 <span class="mono">192.168.50.39:8788</span>）即可测试连接、拉取、推送或双向同步；原有「联机同步」保留不变。</div>
+          <div class="note">APK 体积与哈希取自本机构建产物 dist\iDeskTodo-debug.apk，为 debug 签名版本，适合自用与内部分发。v1.2.0 起设置页「PC 直连同步」补全配对流程并置顶显示：填电脑端地址（形如 <span class="mono">192.168.50.39:8788</span>）、电脑端「设置 → Web 联动」显示的 6 位配对码与设备名称，点「配对并同步」用配对码换 token 并保存在本机，之后「立即同步 / 拉取 / 推送」自动带 token 双向同步；可「解除配对」清除本机 token。配对码错误、未开局域网访问、连不上、超时、401、非 200、JSON 异常均有中文提示，不崩溃、不动本机数据，同步前自动备份。原有「联机同步（旧版服务器模式）」保留并下移。</div>
         </div>
       </div>
     </div>
@@ -520,14 +520,16 @@
             想让网页和 PC 端桌面程序共用一份待办，就填上 PC 端地址（默认 <span class="mono">http://127.0.0.1:8787</span>）点连接：
             先健康检查，再拉取清单，改动可以手动推回，也可以开自动轮询。连不上不影响本地使用，只会在顶部提示一句。
             v1.1.0 起 PC 端可打开「允许手机访问（同一 Wi-Fi）」，此时手机浏览器也能连同一个地址（如 <span class="mono">http://192.168.50.39:8788</span>）打开本页共用同一份待办。
+            v1.3.0 起读写待办需要配对：在连接面板填电脑端「设置 → Web 联动」显示的 6 位配对码点「配对」，换到的 token 保存在本机浏览器，之后拉取与推送自动携带；未配对时页面照常可用，只提示先配对，不会白屏。电脑端重新生成配对码或解除该设备后，旧 token 立即失效，页面会提示重新配对。
           </p>
           <a class="dl-btn" style="max-width:260px" href="web/index.html">打开 Web 版</a>
         </div>
         <div class="api mono">
-          <div><span class="m get">GET</span><span class="p">/api/health</span> — 健康检查</div>
-          <div><span class="m get">GET</span><span class="p">/api/todos</span> — 拉取待办清单</div>
-          <div><span class="m post">POST</span><span class="p">/api/todos</span> — 回写单个/批量条目</div>
-          <div style="color:var(--text-3);font-size:12px;margin-top:8px">字段与桌面端 todos.json 对齐：id / title / contact / note / start_date / due_date / done / priority / created_at / updated_at</div>
+          <div><span class="m get">GET</span><span class="p">/api/health</span> — 健康检查（匿名，只返回服务名 / 版本 / 条目数）</div>
+          <div><span class="m post">POST</span><span class="p">/api/pair</span> — 配对码换 token（匿名，连续错 5 次锁定 60 秒）</div>
+          <div><span class="m get">GET</span><span class="p">/api/todos</span> — 拉取待办清单（需 X-Pair-Token）</div>
+          <div><span class="m post">POST</span><span class="p">/api/todos</span> — 回写单个/批量条目（需 X-Pair-Token）</div>
+          <div style="color:var(--text-3);font-size:12px;margin-top:8px">v1.3.0 起 /api/todos 必须携带 X-Pair-Token 或 Authorization: Bearer，缺失或失效返回 401 needPair=true；字段与桌面端 todos.json 对齐：id / title / contact / note / start_date / due_date / done / priority / created_at / updated_at</div>
         </div>
       </div>
     </div>
@@ -541,6 +543,33 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-19</time>
+          <h4>v1.3.1：设置面板改为固定尺寸 + 内容区滚动，保存按钮常驻</h4>
+          <ul>
+            <li>修复设置面板内容过长时被顶出屏幕、底部「保存 / 完成」按钮点不到的问题：面板改为固定尺寸弹窗，高度上限为屏幕可用高度的 80%，宽度保持原观感。</li>
+            <li>设置内容整体放进带垂直滚动条的滚动区域，滚动条按需出现，鼠标滚轮与拖动滚动条都能滚动；各分区顺序与文案不变，Web 联动、配对码、已配对设备列表随内容一起滚动，不再撑破弹窗。</li>
+            <li>底部操作栏（完成 / 取消）固定贴在面板底部常驻可见，不随内容滚动，内容再长也能点到保存；内容变化时只按上限调整高度，不再无限增高。</li>
+            <li>弹窗位置自动夹取在屏幕可用范围内，不再越过屏幕底边；已在 1366x768、1920x1080 与 125% / 200% 缩放下验证弹窗高度不超过可用高度 80%，底部按钮始终在视口内。</li>
+            <li>桌面端版本升到 1.3.1（/api/health 的 version 同步为 1.3.1），javac -Xlint:all 零错误零告警；Windows 包保持 150 个文件、解压约 75.1 MB，根目录启动器与创建快捷方式脚本不变。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
+        <div class="log-item">
+          <time>2026-12-19</time>
+          <h4>v1.3.0：配对码机制上线，手机与 Web 端真正配对同步</h4>
+          <ul>
+            <li>PC 端新增配对码：首次启动随机生成 6 位数字，持久化到 settings.json 的 pair_code；设置面板「Web 联动」直接显示配对码，提供「复制」与「重新生成」，重新生成后旧配对码与全部已配对设备立即失效。</li>
+            <li>新增匿名接口 POST /api/pair：请求体 {"code":"6 位配对码","device":"设备名"}，校验通过返回该设备 token；配对码错误返回 401 并给出剩余次数，连续错 5 次锁定 60 秒（429 + retryAfter=60），锁定期间即使配对码正确也拒绝。</li>
+            <li>已配对设备持久化（设备名 + token + 配对时间，settings.json 的 paired_devices），设置面板列出设备清单并支持单台「解除配对」，解除后该 token 立即失效。</li>
+            <li>GET / POST /api/todos 改为必须携带 X-Pair-Token 或 Authorization: Bearer，缺失或失效返回 401（needPair=true）；/api/health 仍匿名可访问，只返回服务名、版本、条目数，不泄露待办内容。CORS 预检新增允许头 Content-Type, X-Pair-Token, Authorization。</li>
+            <li>Web 版页面同步支持配对：连接面板新增 6 位配对码、设备名称、「配对」「解除配对」与配对状态；token 保存在 localStorage，拉取与推送自动携带；未配对时提示先配对，不白屏、不清空本地数据，401 时自动清除失效 token。</li>
+            <li>Android 端（v1.2.0 / versionCode 3）修复设置页：PC 直连同步分区置顶并补全「电脑地址 + 6 位配对码 + 设备名称 + 测试连接 + 配对并同步 + 立即同步 + 上次同步时间与结果 + 解除配对」；先 POST /api/pair 换 token 并持久化，之后同步自动带 token；配对码错误、未开局域网访问、连不上、超时、401、非 200、JSON 异常均给中文提示，不崩溃不破坏本机数据，同步前自动备份，冲突按 updated_at 后写覆盖。旧「联机同步」保留并下移为「联机同步（旧版服务器模式）」。</li>
+            <li>桌面端版本升到 1.3.0，javac -Xlint:all 零错误零告警；Windows 包改用精简运行时（jlink 裁剪为 java.base/java.datatransfer/java.xml/java.prefs/java.desktop/java.logging/jdk.httpserver），解压体积由约 78 MB 降到约 48 MB。</li>
+            <li>三步配对流程：① 电脑端打开设置 →「Web 联动」，开启 Web 联动并（手机同步时）打开「允许手机访问（同一 Wi-Fi）」，记下显示的 6 位配对码与手机填写地址；② 手机端设置 →「PC 直连同步」，填电脑地址、配对码、设备名，点「配对并同步」；③ 之后点「立即同步」即可双向同步，换机或怀疑泄露就在电脑端「重新生成」或对该设备「解除配对」。</li>
+            <li>已实测（隔离数据目录，不触碰真实待办）：错误配对码 401、正确配对码 200 返回 token、带 token 读写 200、无 token 401、解除配对后旧 token 401、连续错 5 次锁定 429；/api/health 匿名可访问且不含待办内容；测试前后真实 todos.json SHA256 一致。Android 端仅完成编译与静态自检（aapt2 校验 versionName 1.2.0 / versionCode 3），未做真机联调。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-18</time>
           <h4>v1.2.0：独立启动器快捷启动 + 设置内同步状态完善</h4>
@@ -623,7 +652,7 @@
         </details>
         <details>
           <summary>Web 版报 CORS 错误 / 请求被浏览器拦截？</summary>
-          <p>页面所在源（本地 file:// 或 GitHub Pages 域名）与 PC 端服务地址不同源，浏览器会做跨域校验。PC 端响应需带 <span class="mono">Access-Control-Allow-Origin: *</span>，并允许 <span class="mono">GET, POST, OPTIONS</span> 方法与 <span class="mono">Content-Type</span> 请求头，同时正确应答 <span class="mono">OPTIONS</span> 预检。加好这几个响应头后刷新页面重连即可。</p>
+          <p>页面所在源（本地 file:// 或 GitHub Pages 域名）与 PC 端服务地址不同源，浏览器会做跨域校验。PC 端响应需带 <span class="mono">Access-Control-Allow-Origin: *</span>，并允许 <span class="mono">GET, POST, OPTIONS</span> 方法与 <span class="mono">Content-Type, X-Pair-Token, Authorization</span> 请求头（v1.3.0 起带配对 token 必须放行这两个头），同时正确应答 <span class="mono">OPTIONS</span> 预检。加好这几个响应头后刷新页面重连即可。</p>
         </details>
         <details>
           <summary>Web 版的数据会同步到云端吗？</summary>
@@ -631,7 +660,11 @@
         </details>
         <details>
           <summary>手机（APK）怎么和电脑同步待办？</summary>
-          <p>两步：①电脑端「设置 → Web 联动」打开「允许手机访问（同一 Wi-Fi）」，面板上会显示手机要填的地址（如 <span class="mono">192.168.50.39:8788</span>），点旁边「复制」；②手机「设置 → PC 直连同步」粘上这个地址，先「测试连接」看到电脑端名称与条目数，再按需点「拉取」「推送」或「双向同步」。手机与电脑必须在同一个 Wi-Fi，Windows 防火墙要放行该端口；同步前手机端会自动备份本机数据库。</p>
+          <p>三步：①电脑端「设置 → Web 联动」打开「允许手机访问（同一 Wi-Fi）」，面板上会显示 6 位数字配对码和手机要填的地址（如 <span class="mono">192.168.50.39:8788</span>），地址与配对码都能一键复制；②手机「设置 → PC 直连同步」填上这个地址、配对码与设备名称，点「配对并同步」（先换 token 再双向同步）；③之后点「立即同步」即可。手机与电脑必须在同一个 Wi-Fi，Windows 防火墙要放行该端口；同步前手机端会自动备份本机数据库。配对码错误会明确提示，连续错 5 次电脑端锁定 60 秒。</p>
+        </details>
+        <details>
+          <summary>配对码在哪里看？忘了或泄露了怎么办？</summary>
+          <p>配对码固定显示在电脑端「设置 → Web 联动」里，6 位数字。点「复制」可直接取用；点「重新生成」会立刻换一个新码，并要求已配对设备重新配对（旧配对码与全部旧 token 同时失效）。已配对设备列在配对码下方，可对单台点「解除配对」，该设备 token 立即作废、其它设备不受影响。手机端「解除配对」只清除本机 token。</p>
         </details>
         <details>
           <summary>手机连不上电脑端，提示连不上或超时？</summary>

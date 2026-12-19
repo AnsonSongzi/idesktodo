@@ -16,7 +16,9 @@
 
 Java 21 + Swing 自绘窗口，无 WebView、无第三方 jar。深色毛玻璃风格界面，红黄绿三圆点标题栏，数据目录固定为 `%APPDATA%\MarvisTodoMemo`。
 
-Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精简运行时，仅 `java.base`、`java.desktop`、`java.logging`、`jdk.httpserver` 四个模块），双击即用，**无需另装 Java**。
+Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精简运行时，仅 `java.base`、`java.datatransfer`、`java.xml`、`java.prefs`、`java.desktop`、`java.logging`、`jdk.httpserver` 七个模块），双击即用，**无需另装 Java**。
+
+> v1.3.1 修复设置面板过长问题：面板改为固定尺寸弹窗（高度上限为屏幕可用高度的 80%），内容区改为垂直滚动（滚动条按需出现，滚轮与拖动均可），底部「完成」操作栏固定常驻，内容再长也能点到保存；各分区顺序与文案不变，Web 联动 / 配对码 / 已配对设备随内容滚动。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.3.1，APK 本次未改动（仍 v1.2.0 / versionCode 3）。
 
 主要功能：
 
@@ -39,6 +41,12 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 - 配置持久化在 `settings.json` 的 `web_enabled` / `web_port` 两个新键，旧键不受影响
 - v1.1.0 新增「允许手机访问（同一 Wi-Fi）」开关（默认关闭）：关闭时仍只绑 `127.0.0.1`；开启后改绑 `0.0.0.0`，枚举本机 IPv4 并直接在设置面板显示手机应填的地址（如 `192.168.50.39:8788`），可一键复制；关掉开关立即停止对局域网暴露。状态写入 `settings.json` 新增键 `lan_access_enabled`，旧键全部保留
 - 通过接口写入时，先按原有机制备份 `todos.json`（`todos.backup-YYYYMMDD_HHmmss.json`，最多保留 50 个），再走原子保存
+- v1.3.0 新增配对码机制（`settings.json` 新键 `pair_code` / `paired_devices`）：
+  - 首次启动随机生成 6 位数字配对码并持久化；设置面板「Web 联动」直接显示，提供「复制」与「重新生成」，重新生成后旧配对码与全部已配对设备立即失效
+  - 新增匿名接口 `POST /api/pair`（请求体 `{"code":"6 位码","device":"设备名"}`），校验通过返回该设备 `token`；配对码错误返回 401 与剩余次数 `remaining`，连续错 5 次锁定 60 秒（429 + `retryAfter=60`），锁定期间即使配对码正确也拒绝
+  - 已配对设备持久化设备名、token、配对时间，设置面板列出清单并支持单台「解除配对」，解除后该 token 立即失效
+  - `GET` / `POST /api/todos` 必须携带 `X-Pair-Token` 或 `Authorization: Bearer`，缺失或失效返回 401（`needPair=true`）；`/api/health` 仍匿名可访问，只返回服务名、版本、条目数，不泄露待办内容
+  - CORS 预检允许头新增 `X-Pair-Token`、`Authorization`；原有 `Access-Control-Allow-Origin: *`、`GET, POST, OPTIONS` 与其余逻辑保持不变
 
 ### 2. Android 原生端
 
@@ -50,17 +58,19 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 - 本机 SQLite（`memocross.db`），默认完全离线
 - 设置页可填服务器地址与配对码开启联机同步；服务器不可达时提示「变更已存本机，联网后自动回传」
 - v1.1.0 新增「PC 直连同步」：同一 Wi-Fi 下直连电脑端内置 Web 服务，填地址（如 `192.168.50.39:8788`）后可测试连接（显示电脑端名称与条目数）、拉取、推送、双向同步，并显示上次同步时间与结果；字段与 PC 端一致（`contact↔assignee`、`note↔remark`、`done↔status`、`urgent/high/normal/low↔hi/mid/low`），冲突按 `updated_at` 后写覆盖，同步前自动备份本机数据库；原有联机同步保留不变
+- v1.2.0 补齐配对并调整设置页顺序：「PC 直连同步」分区置顶，「联机同步」下移为「联机同步（旧版服务器模式）」。PC 直连分区含电脑地址、6 位配对码、设备名称（默认取设备名，可改）、测试连接、配对并同步、立即同步、连接状态、上次同步时间与结果、解除配对；先 `POST /api/pair` 用配对码换 token 并持久化到 SharedPreferences（键 `pc.token`），之后拉取/推送自动带 `Authorization: Bearer`。配对码错误、未开局域网访问、连不上、超时、401、非 200、JSON 异常均给中文提示，不崩溃、不破坏本机数据，同步前仍自动备份；解除配对只清本机 token，电脑端记录需在设置面板单独删除
 
 系统要求：Android 7.0+（minSdk 24），targetSdk 34。
 
-> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo-debug.apk`，v1.1.0 / versionCode 2，210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`），适合自用与内部分发，未做应用商店签名。
+> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo-debug.apk`，v1.2.0 / versionCode 3，214,880 字节，SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`），沿用原 debug 签名，可覆盖安装且不丢数据；适合自用与内部分发，未做应用商店签名。本版本仅完成编译与静态自检（`aapt2 dump badging` 校验 versionName 1.2.0 / versionCode 3），未做真机联调。
 
 ### 3. Web 版
 
 单文件纯静态应用（`web/index.html`），零外部依赖、零 CDN、不需要后端即可使用。
 
 - 默认离线：数据写 `localStorage`，支持增删改查、优先级、完成状态、筛选、排序、搜索、JSON 导入导出
-- 可选联机：填写 PC 端服务地址（默认 `http://127.0.0.1:8787`），调用 `GET /api/health`、`GET /api/todos`、`POST /api/todos` 与桌面端交换数据
+- 可选联机：填写 PC 端服务地址（默认 `http://127.0.0.1:8787`），先用电脑端「设置 → Web 联动」里的 6 位配对码调 `POST /api/pair` 换 token，再带 token 调 `GET /api/todos`、`POST /api/todos` 交换数据
+- v1.3.0 起连接面板新增 6 位配对码、设备名称、「配对」「解除配对」与配对状态；token 存 `localStorage`，拉取 / 推送自动附加 `X-Pair-Token`；未配对时提示先配对，不白屏、不清空本地数据，遇到 401 自动清除失效 token 并提示重新配对
 - 支持手动「拉取 / 推送 / 双向同步」，以及自动轮询开关（10 / 30 / 60 秒）
 - 连接失败只在顶部状态与日志里提示，不影响本地离线使用
 
@@ -116,13 +126,40 @@ python -m http.server 8000
 
 ### Web 版对接 PC 端接口
 
-Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://127.0.0.1:8787`：
+Web 版按下面四个接口与 PC 端通信，PC 端服务默认监听 `http://127.0.0.1:8787`（v1.3.0 起 `/api/todos` 需要配对 token）：
 
-| 方法 | 路径 | 说明 | 期望返回 |
-| --- | --- | --- | --- |
-| GET | `/api/health` | 健康检查 | JSON 对象，可含 `ok` / `version` / `time` |
-| GET | `/api/todos` | 拉取清单 | 数组，或 `{ "items": [...] }` / `{ "todos": [...] }` |
-| POST | `/api/todos` | 回写单条 | 任意 JSON；HTTP 2xx 即视为成功 |
+| 方法 | 路径 | 说明 | 鉴权 | 期望返回 |
+| --- | --- | --- | --- | --- |
+| GET | `/api/health` | 健康检查 | 匿名 | JSON：`ok` / `name` / `version` / `count`，不含待办内容 |
+| POST | `/api/pair` | 配对码换 token | 匿名 | 成功 200 `{ ok, token, device, server, version }`；码错 401 + `remaining`；连错 5 次 429 + `retryAfter` |
+| GET | `/api/todos` | 拉取清单 | 需 token | `{ "items": [...] }`（兼容数组 / `todos` 键） |
+| POST | `/api/todos` | 回写单条 / 批量 | 需 token | `{ ok, received, applied, skipped, count }` |
+
+token 通过 `X-Pair-Token: <token>` 或 `Authorization: Bearer <token>` 传入；缺失或失效返回 401：
+
+```json
+{
+  "ok": false,
+  "error": "未配对或 token 已失效，请先在设置页用 6 位配对码完成配对",
+  "needPair": true
+}
+```
+
+配对示例：
+
+```
+POST /api/pair
+{"code":"135790","device":"Android测试机"}
+
+HTTP 200
+{
+  "ok": true,
+  "token": "0715faecc765c7074d5c39f91edecdfa86db96186b23eced",
+  "device": "Android测试机",
+  "server": "iDeskTodo",
+  "version": "1.3.1"
+}
+```
 
 `POST /api/todos` 请求体字段与桌面端 `todos.json` 条目一致：
 
@@ -155,7 +192,7 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 
 同步策略：以 `updated_at` 做「后写覆盖」，拉取时服务端更新才覆盖本地；本地改动进入待推送队列，推送成功后出队。服务端返回字段名若为 `assignee` / `due` / `remark` / `prio` 等别名，Web 版会自动映射到上表字段。
 
-跨域要求：页面可能运行在 `file://` 或 GitHub Pages 域名下，与 `http://127.0.0.1:8787` 不同源。PC 端响应必须带 `Access-Control-Allow-Origin: *`，允许 `GET, POST, OPTIONS` 方法与 `Content-Type` 请求头，并正确应答 `OPTIONS` 预检，否则浏览器会拦截响应，页面只会显示连接失败。
+跨域要求：页面可能运行在 `file://` 或 GitHub Pages 域名下，与 `http://127.0.0.1:8787` 不同源。PC 端响应必须带 `Access-Control-Allow-Origin: *`，允许 `GET, POST, OPTIONS` 方法与 `Content-Type, X-Pair-Token, Authorization` 请求头（v1.3.0 起带 token 必须放行后两个头），并正确应答 `OPTIONS` 预检，否则浏览器会拦截响应，页面只会显示连接失败。
 
 ---
 
@@ -166,7 +203,13 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 - PC：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip`
 - Android：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk`
 
-发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.2.0）实测：`iDeskTodo-Windows-x64.zip` 26,294,196 字节（约 25.1 MiB），SHA256 `618085EE9F8B8EB88E41337B7ED58F29571FF6B2B639A8CA56A98AFA61ACECFF`；APK 实测：`iDeskTodo-debug.apk` 210,784 字节，SHA256 `FD4B99F53D61AB10474F8BFF4E8831D785699BB431F7AA3FE2010B1DAEAC07DA`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
+发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.3.1）实测：`iDeskTodo-Windows-x64.zip` 26,306,990 字节（约 25.1 MiB，150 个文件，解压约 75.1 MiB），SHA256 `AAB5F14C5CC3FB97D25E380E28F65FB931C68CB68349554D369C000182045EB8`；APK 实测：`iDeskTodo-debug.apk` 214,880 字节（v1.2.0 / versionCode 3），SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
+
+### 三步配对（手机 / 网页 ↔ 电脑）
+
+1. 电脑端「设置 → Web 联动」：开启 Web 联动；手机同步时再打开「允许手机访问（同一 Wi-Fi）」。面板上会显示 6 位配对码与手机应填地址（如 `192.168.50.39:8788`），两者都可一键复制。
+2. 手机端「设置 → PC 直连同步」填电脑地址 + 配对码 + 设备名（默认取设备名，可改），点「配对并同步」；网页版在同一位置填配对码点「配对」。此时用 `POST /api/pair` 换 token，并持久化到本机（SharedPreferences / localStorage）。
+3. 之后手机点「立即同步」、网页点「拉取 / 推送 / 双向同步」即可，token 自动携带。怀疑泄露就在电脑端「重新生成」配对码（全部设备需重配），或对单台设备「解除配对」（仅该 token 失效）。
 
 ---
 
@@ -174,7 +217,8 @@ Web 版按下面三个接口与 PC 端通信，PC 端服务默认监听 `http://
 
 - 安卓端为 debug 签名 APK
 - 安卓端暂无可用于展示的真机界面截图，官网界面预览只放桌面端截图，未使用占位图
-- PC 端 Web 接口为明文 HTTP 且**没有鉴权**：默认只监听 `127.0.0.1`；只有打开「允许手机访问（同一 Wi-Fi）」才会绑到 `0.0.0.0`，此时同一网段的任何设备都能读写待办，请在可信网络内使用，用完即关
+- PC 端 Web 接口为明文 HTTP，v1.3.0 起已用 6 位配对码 + token 鉴权：默认只监听 `127.0.0.1`；只有打开「允许手机访问（同一 Wi-Fi）」才会绑到 `0.0.0.0`，此时同一网段设备必须先用配对码换到 token 才能读写待办，`/api/health` 仍匿名（仅服务名 / 版本 / 条目数）。建议在可信网络内使用，用完即关
+- 配对码为 6 位数字，暴力猜测受「连续错 5 次锁定 60 秒」限制，但该计数保存在进程内存中，重启桌面端会清零；token 与配对码明文存放在 `%APPDATA%\MarvisTodoMemo\settings.json`，属于本机自用级安全，不适用于多人共享或不可信网络
 - 手机端「PC 直连同步」依赖上面的开关，未开启时手机连不上，只会有中文提示，不会动本机数据；两端需在同一 Wi-Fi，且 Windows 防火墙需放行该端口
 - 安卓端「PC 直连同步」已完成编译与静态自检，但当前无在线安卓设备，**未做真机联调**；旧「联机同步」链路未改
 - 端口 `8787` 被其他程序占用时，服务会自动顺延到 8788 及之后；此时网页版里要填实际端口（设置面板可复制当前地址）
