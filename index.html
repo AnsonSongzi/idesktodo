@@ -479,13 +479,13 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.3.2</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.3.4</span></h3>
           <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，解压后约 75 MB）</td></tr>
-            <tr><th>文件大小</th><td><b>26,309,788</b> 字节（约 25.1 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">B0DE6925A74A90DD19C9B112E91DB5BC<br />EAD36D4EFDDDD415F5D22992801DA42C</td></tr>
+            <tr><th>文件大小</th><td><b>26,312,459</b> 字节（约 25.1 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">EF267CE47A28072E18B078D8DF27C065<br />D24158D98392E1F4410B3DDEBA28E3E9</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
@@ -543,6 +543,32 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-21</time>
+          <h4>v1.3.4：修复导出 Excel「计划」页排版——紧急程度沉底、备注溢出压列</h4>
+          <ul>
+            <li>修复「计划」工作表 D 列「紧急程度」文字垂直不居中、看着像沉底：根因是正文左对齐样式用的是 vertical="top"，整行文字贴顶，而「紧急程度」按垂直居中排，同一行里出现明显高低落差。本次把表头与全部正文样式的 vertical 统一为 center，并给表头补上 wrapText="1"，表头与数据行一律垂直居中。</li>
+            <li>修复「备注（J 列）内容过宽、向右溢出压到 K / L 列」：根因是列宽完全由 XlsxExport 里写死的数组决定（计划页 J 列只有 30 字符宽），换行文本排不下时行高不增长，文字越出列边界，相邻列恰好为空，看起来就是压列。本次删除硬编码列宽，改按内容自适应计算：中文等全角字符按 2 倍宽度计、每列加 2 个字符内边距，最短 8、最长 40。</li>
+            <li>行高随内容动态计算：基准 18、每多一行 +15、上限 180，长备注在列内换行、不再越界；表头行高固定 22。</li>
+            <li>表尾「合计」「导出范围」两行改为横向合并占满 10 列（输出 mergeCells），并排除在列宽自适应之外，避免跨行长文本把首列「序号」撑到 40 宽。</li>
+            <li>保留原有排版口径：首行冻结（freeze=A2）、表头加粗带底色、沿用原有配色与边框；「工作报告」与「计划」两张表的名称、字段顺序、字段数量全部不变，todos.json 与数据格式一字未改。</li>
+            <li>实测（隔离数据目录 + 21 条真实待办）：openpyxl 校验两张表所有数据单元格 vertical=center、表头 horizontal=center/vertical=center/wrap=True，长文本列（工作报告 批注 88 字、计划 备注 110 字）均 wrap=True 且列宽自适应落在 8~40；LibreOffice 渲染「计划」页逐格核对无越界。桌面端版本升到 1.3.4（/api/health 的 version 同步为 1.3.4），javac -Xlint:all 零错误零告警（49 个源文件）；Windows 包 150 个文件、解压约 75.1 MB。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
+        <div class="log-item">
+          <time>2026-12-21</time>
+          <h4>v1.3.3：修复顶部灵动岛消失——收起态不再误触关闭，设置面板新增开关</h4>
+          <ul>
+            <li>修复「顶部灵动岛不显示、重启也不回来」：根因是灵动岛开关（settings.json 的 island_enabled）被关闭后没有任何可见的恢复入口——收起态胶囊的「×」热区与展开箭头仅隔 2px，而鼠标移入会自动展开，点箭头极易误关；v1.3.2 及更早的设置面板里没有灵动岛开关，只能靠托盘右键菜单。</li>
+            <li>收起态不再绘制「×」，也不再响应其 22×22 热区（只在展开态可关闭）；关闭键与展开箭头间距由 2px 拉大到 10px，收起态右侧占位由 52px 调整为 60px。</li>
+            <li>设置面板新增「顶部灵动岛」开关，与托盘右键「切换灵动岛」共用同一逻辑 applyIslandEnabled()，勾选状态即真实显示状态，不再出现「配置是开的但界面不显示」。</li>
+            <li>一次性自愈：首次启动若检测到 island_enabled=false 且 settings.json 中从无 island_close_recover 键，自动恢复为开启并写入 island_close_recover=true；只改 settings.json 这两个键，todos.json 不做任何改动。此后用户主动关闭则保持关闭。</li>
+            <li>关闭灵动岛时弹托盘气泡提示「可在设置 → 顶部灵动岛或托盘菜单重新开启」；showIsland() 增加可见性自检与重试，并记录「可见 / bounds / alwaysOnTop」；applyBounds() 对 0 或负数尺寸回退到标准口径、记忆位置越界自动夹回可用区。</li>
+            <li>实测（隔离数据目录，151,1 位置）：启动、最小化、任务栏还原、关闭到托盘、托盘唤起五个状态下灵动岛窗口均 Visible=True、TOPMOST=True、口径 199×34；桌面端版本升到 1.3.3（/api/health 的 version 同步为 1.3.3），javac -Xlint:all 零错误零告警；Windows 包 150 个文件、解压约 75.1 MB。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-19</time>
           <h4>v1.3.2：最小化真正收起到任务栏，点任务栏图标即可还原</h4>

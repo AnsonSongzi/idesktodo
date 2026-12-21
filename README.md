@@ -2,12 +2,14 @@
 AIGC:
     Label: "1"
     ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: c3042b1d662a8e1bfabd471a5aaee73f_a3484e84fb6f11f1a15652540072b1e8
-    ReservedCode1: oPDEsWeEY8Qih2wynel8CWb5aSrCekC9edLfs65OoCbc8BT90aZluBqSDDq3o77GsAoRfXrQNsqM+d9Eyq6nbhhYCGFpVHv/4PQC2r9kskA5AaxI/+Yk/zRa23gLDLKOMNHf7GU4bVJbn01x5RYmbW5VeG9yKj9YShixRY3AlUwOpYvhfQ9gmUaasBc=
+    ProduceID: c3042b1d662a8e1bfabd471a5aaee73f_304876d0fd2611f1b7a2525400f8a581
+    ReservedCode1: BDlgVXjxon0bg8ZAz0bmV+zjqcVTy+11WlSrxa1DyKXShJxK/aa6/t9O7YEgTZKAM1oR899X3to9RfHWzIxw7xuig2bZxp9HrHhjJev6LSS/v0RHVuYWCUslGU3rCjF1rVpcuhwUFcKXD1F6Ta98Dsi+VtwPzhpBtrUNTMbgjPizRLnnaAryY0RI1ko=
     ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: c3042b1d662a8e1bfabd471a5aaee73f_a3484e84fb6f11f1a15652540072b1e8
-    ReservedCode2: oPDEsWeEY8Qih2wynel8CWb5aSrCekC9edLfs65OoCbc8BT90aZluBqSDDq3o77GsAoRfXrQNsqM+d9Eyq6nbhhYCGFpVHv/4PQC2r9kskA5AaxI/+Yk/zRa23gLDLKOMNHf7GU4bVJbn01x5RYmbW5VeG9yKj9YShixRY3AlUwOpYvhfQ9gmUaasBc=
+    PropagateID: c3042b1d662a8e1bfabd471a5aaee73f_304876d0fd2611f1b7a2525400f8a581
+    ReservedCode2: BDlgVXjxon0bg8ZAz0bmV+zjqcVTy+11WlSrxa1DyKXShJxK/aa6/t9O7YEgTZKAM1oR899X3to9RfHWzIxw7xuig2bZxp9HrHhjJev6LSS/v0RHVuYWCUslGU3rCjF1rVpcuhwUFcKXD1F6Ta98Dsi+VtwPzhpBtrUNTMbgjPizRLnnaAryY0RI1ko=
 ---
+
+
 
 # iDeskTodo
 
@@ -29,6 +31,10 @@ Java 21 + Swing 自绘窗口，无 WebView、无第三方 jar。深色毛玻璃�
 
 Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精简运行时，仅 `java.base`、`java.datatransfer`、`java.xml`、`java.prefs`、`java.desktop`、`java.logging`、`jdk.httpserver` 七个模块），双击即用，**无需另装 Java**。
 
+> v1.3.4 修复「导出 Excel 的『计划』页排版错乱」：①D 列「紧急程度」文字垂直不居中、看着像沉底——根因是正文左对齐样式用的是 `vertical="top"`，整行文字贴顶，而「紧急程度」按垂直居中排，同一行出现明显高低落差；本版把表头与全部正文样式的 `vertical` 统一为 `center`，并给表头补上 `wrapText="1"`。②备注（J 列）内容过宽、向右溢出压到 K / L 列——根因是列宽完全由 `XlsxExport` 里写死的数组决定（计划页 J 列只有 30 字符宽），换行文本排不下时行高不增长、文字越出列边界，相邻列恰好为空，看起来就是压列；本版删除硬编码列宽，改按内容自适应计算（中文等全角字符按 2 倍宽度计、每列加 2 个字符内边距，最短 8、最长 40），行高按每格实际显示行数动态给（基准 18、每多一行 +15、上限 180），长备注在列内换行不再越界。③表尾「合计」「导出范围」两行改为横向合并占满 10 列并排除在列宽自适应之外，避免跨行长文本把「序号」列撑到 40 宽。首行冻结、表头加粗带底色、原有配色与边框保持不变，两张表名称与字段顺序数量不变，`todos.json` 一字未改。实测（隔离数据目录 + 21 条真实待办）：openpyxl 校验全部数据单元格 `vertical=center`、表头 `center/center/wrap=True`、长文本列 wrap 且列宽落在 8~40；LibreOffice 渲染「计划」页逐格核对无越界。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.3.4，`javac -Xlint:all` 零错误零告警（49 个源文件），APK 本次未改动（仍 v1.2.0 / versionCode 3）。
+
+> v1.3.3 修复「顶部灵动岛不显示」：根因是灵动岛开关（`settings.json` 的 `island_enabled`）被关闭后没有可见的恢复入口——收起态胶囊的「×」热区与展开箭头仅隔 2px，鼠标移入又自动展开，点箭头极易误关；旧版设置面板也没有灵动岛开关，只能靠托盘右键菜单。本版收起态不再绘制/响应「×」（只允许展开态关闭），关闭键与箭头间距 2px→10px，设置面板新增「顶部灵动岛」开关（与托盘菜单共用 `applyIslandEnabled()`）；并对旧版误关配置做一次性自愈（`island_enabled=false` 且从无 `island_close_recover` 键时恢复为开启并写 `island_close_recover=true`，只改 `settings.json`，`todos.json` 不动），此后用户主动关闭不再自动打开。实测启动 / 最小化 / 任务栏还原 / 关到托盘 / 托盘唤起五态，灵动岛窗口均 `Visible=True`、`TOPMOST=True`、199×34 @(151,1)。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.3.3，APK 本次未改动（仍 v1.2.0 / versionCode 3）。
+
 > v1.3.2 修复最小化不可用问题：点标题栏黄色最小化按钮后窗口真正收起到任务栏（`Frame.state=ICONIFIED`，任务栏出现 iDeskTodo 图标），点任务栏图标即可还原到最小化前的位置与尺寸；移除了此前用隐藏窗口冒充最小化的做法，主窗口保持普通窗口类型，不使用 UTILITY / `WS_EX_TOOLWINDOW`，毛玻璃与透明外观不变。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.3.2，APK 本次未改动（仍 v1.2.0 / versionCode 3）。
 
 主要功能：
@@ -38,6 +44,7 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 - 四档紧急程度：紧急 / 高 / 中 / 低（存储键 `urgent` / `high` / `normal` / `low`）
 - 筛选（全部 / 未完成 / 已完成）、排序（到期 ↑ / 到期 ↓ / 紧急度）、关键词
 - 收成屏幕左下角悬浮条：始终置顶、显示未完成数量、不压任务栏，点一下回原位置
+- 顶部灵动岛：屏幕顶部独立置顶胶囊（199×34），显示「N 项待办 · M 逾期」，鼠标移入自动展开，可勾选、打开主窗、完成全部；最小化 / 关到托盘后仍显示。开关在「设置 → 顶部灵动岛」与托盘右键菜单（v1.3.3 起收起态不响应「×」，避免误关）
 - 托盘常驻、单实例（重复启动前置已有窗口）
 - 五种显示设置：界面缩放 70%~150%、窗口不透明度 30%~100%、字号 12~20、文字颜色、滚轮平滑滚动
 - 导出 Excel（xlsx）
@@ -168,7 +175,7 @@ HTTP 200
   "token": "0715faecc765c7074d5c39f91edecdfa86db96186b23eced",
   "device": "Android测试机",
   "server": "iDeskTodo",
-  "version": "1.3.2"
+  "version": "1.3.4"
 }
 ```
 
@@ -214,7 +221,7 @@ HTTP 200
 - PC：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip`
 - Android：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk`
 
-发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.3.2）实测：`iDeskTodo-Windows-x64.zip` 26,309,788 字节（约 25.1 MiB，150 个文件，解压约 75.1 MiB），SHA256 `B0DE6925A74A90DD19C9B112E91DB5BCEAD36D4EFDDDD415F5D22992801DA42C`；APK 实测：`iDeskTodo-debug.apk` 214,880 字节（v1.2.0 / versionCode 3），SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
+发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.3.4）实测：`iDeskTodo-Windows-x64.zip` 26,312,459 字节（约 25.1 MiB，150 个文件，解压约 75.1 MiB），SHA256 `EF267CE47A28072E18B078D8DF27C065D24158D98392E1F4410B3DDEBA28E3E9`；APK 实测：`iDeskTodo-debug.apk` 214,880 字节（v1.2.0 / versionCode 3），SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
 
 ### 三步配对（手机 / 网页 ↔ 电脑）
 
@@ -242,4 +249,5 @@ HTTP 200
 ## License
 
 [MIT](LICENSE) © 2026 iDeskTodo
+*（内容由AI生成，仅供参考）*
 *（内容由AI生成，仅供参考）*
