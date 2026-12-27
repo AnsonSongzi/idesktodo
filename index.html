@@ -479,13 +479,13 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.3.4</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.4.0</span></h3>
           <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，解压后约 75 MB）</td></tr>
-            <tr><th>文件大小</th><td><b>26,312,459</b> 字节（约 25.1 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">EF267CE47A28072E18B078D8DF27C065<br />D24158D98392E1F4410B3DDEBA28E3E9</td></tr>
+            <tr><th>文件大小</th><td><b>26,321,760</b> 字节（约 25.1 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">A19841D46D4E7FF90ED4F062B2645CB8<br />056E6D613E301F6C5229470AF24D5592</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
@@ -543,6 +543,19 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-27</time>
+          <h4>v1.4.0：领域层去掉对序列化实现的反向依赖，解散数据层与领域层的包级循环</h4>
+          <ul>
+            <li>领域层（<span class="mono">memo.domain.model</span>）不再直接调用序列化工具实现：新增领域端口契约 <span class="mono">memo.domain.port.FieldCodec</span> 与 <span class="mono">RawRecord</span>，<span class="mono">memo.data.json.JsonFieldCodec</span> 是唯一实现，由组合根 <span class="mono">memo.bootstrap.Main</span> 构造后注入；领域对象只依赖端口，不再认识具体 JSON 实现。</li>
+            <li>解散包级循环依赖 <span class="mono">memo.data.json</span> 与 <span class="mono">memo.domain.model</span>：<span class="mono">domain</span> 包内对 <span class="mono">memo.data.*</span> 的 import 由 3 处降为 0，包级强连通分量（SCC）由 1 个降为 0，逆向依赖边由 3 条降为 0。</li>
+            <li><b>写入格式零变更</b>：新编解码与原逻辑等价，三份真实数据文件（todos.json / notes.json / settings.json 的只读副本）往返后逐字节一致；未知扩展字段与数字字面量（1.50、9007199254740993、-0.0）原样保真，1.3.4 可直接读取本版写出的文件，回滚不丢数据。</li>
+            <li>依赖分层门禁固化进流程：<span class="mono">layering-rules</span> 新增「domain 禁止 import memo.data」「包级 SCC 判定」「D-12 白名单」「Json 调用违例清单」，<span class="mono">layering-check -Stage W1 -Strict</span> 作为发版前置检查通过（逆向边 0、包级 SCC 0、domain→data import 0、Json 调用违例 0，改造前分别为 3 / 1 / 3 / 30）。</li>
+            <li>回归实测：<span class="mono">javac -Xlint:all</span> 全量编译 0 error（仅 1 条改造前既有告警，无新增）；<span class="mono">/api/todos</span> 响应 9,538 字节与改造前完全一致，<span class="mono">/api/health</span>、<span class="mono">/api/workbench/manifest</span> 仅版本字段差异，<span class="mono">ping</span> 结构一致；xlsx 全量与范围导出 9 个条目内容一致（整文件差异仅 ZIP 时间戳）。</li>
+            <li>桌面端版本升到 1.4.0（<span class="mono">/api/health</span> 的 version 同步为 1.4.0），启动主类随分包布局调整为 <span class="mono">memo.bootstrap.Main</span>（jar manifest、<span class="mono">iDeskTodo.cfg</span> 的 app.mainclass、<span class="mono">.jpackage.xml</span> 同步更新）。界面、交互、导出排版、接口路径与鉴权方式全部不变；Windows 包 150 个文件、解压约 75.1 MB。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-21</time>
           <h4>v1.3.4：修复导出 Excel「计划」页排版——紧急程度沉底、备注溢出压列</h4>
