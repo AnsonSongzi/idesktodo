@@ -479,13 +479,13 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.4.0</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.4.1</span></h3>
           <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，解压后约 75 MB）</td></tr>
-            <tr><th>文件大小</th><td><b>26,321,760</b> 字节（约 25.1 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">A19841D46D4E7FF90ED4F062B2645CB8<br />056E6D613E301F6C5229470AF24D5592</td></tr>
+            <tr><th>文件大小</th><td><b>26,337,205</b> 字节（约 25.1 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">543729E23EC08C2D25AECBEFD8A93163<br />5E8AF5F99FEA717683C24B5536D03168</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
@@ -543,6 +543,19 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-28</time>
+          <h4>v1.4.1：新增应用服务层 memo.app，界面层不再直连数据层与平台层</h4>
+          <ul>
+            <li>新增应用服务层 <span class="mono">memo.app</span>（12 个类）：<span class="mono">AppServices</span> 作为装配入口，<span class="mono">TodoService</span> / <span class="mono">NoteService</span> / <span class="mono">SettingsService</span> / <span class="mono">ExportService</span> / <span class="mono">MergeService</span> / <span class="mono">WebService</span> / <span class="mono">WorkbenchBridgeAdapter</span> / <span class="mono">PathDefaults</span> 等承接界面调用；界面层的旧调用路径统一收敛到应用服务层。</li>
+            <li>新增端口包 <span class="mono">memo.domain.spi</span>（<span class="mono">TodoRepository</span> / <span class="mono">NoteRepository</span> / <span class="mono">SettingsRepository</span> / <span class="mono">ExportPort</span> / <span class="mono">ExportResult</span> / <span class="mono">FilePathDefaults</span> / <span class="mono">LogSink</span>）与 <span class="mono">memo.domain.log</span>，界面层不再直接 import <span class="mono">memo.data.*</span> 与 <span class="mono">memo.platform.*</span>。</li>
+            <li>跨层直达依赖大幅收敛：界面到数据层、界面到平台层的直接依赖边由 18 条降为 1 条（仅剩 <span class="mono">platform → data</span> 白名单项 <span class="mono">WebServer → Json</span>，留待 W3 处理）；逆向依赖边 0、包级循环 0、领域层泄漏 0、<span class="mono">Json</span> 调用违例 0，<span class="mono">layering-check -Stage W2 -Strict</span> 通过。</li>
+            <li><b>行为与写入格式零变更</b>：HTTP / Bridge 共 17 项对照一致（<span class="mono">/api/health</span>、<span class="mono">/api/todos</span>、<span class="mono">/api/pair</span>、<span class="mono">/api/workbench/manifest</span>、<span class="mono">/api/workbench/ping</span>，差异仅版本号 / 配对 token / 时间戳 / 新建 id）；xlsx 全量与范围导出的 9 个 zip 条目逐字节一致；退出落盘与合并语义（received / applied / skipped / count）一致；未知扩展字段、数字字面量 <span class="mono">1.5000</span>、超长整数与嵌套结构原样保真，1.4.0 可直接读取本版写出的文件。</li>
+            <li>主线程无阻塞：EDT 内 HTTP 20/20 通过、导出 216 ms、事件泵最大滞后 2 ms；<span class="mono">javac -Xlint:all</span> 全量编译 0 error（仅 1 条改造前既有告警，无新增）。</li>
+            <li>桌面端版本升到 1.4.1（<span class="mono">/api/health</span> 的 version 同步为 1.4.1），接口路径、鉴权方式、返回结构与 1.4.0 完全一致；界面、交互、导出排版不变。本版同时修复打包遗漏：jar 内补齐 <span class="mono">memo/res</span> 两个应用图标资源。Windows 包 150 个文件、解压约 75.1 MB。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-27</time>
           <h4>v1.4.0：领域层去掉对序列化实现的反向依赖，解散数据层与领域层的包级循环</h4>
