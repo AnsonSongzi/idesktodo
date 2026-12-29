@@ -479,13 +479,13 @@
       </div>
       <div class="dl">
         <div class="dl-card">
-          <h3>Windows 桌面端 <span class="ver">v1.4.1</span></h3>
+          <h3>Windows 桌面端 <span class="ver">v1.4.2</span></h3>
           <p class="sub">解压后双击根目录 <span class="mono">iDeskTodo.exe</span> 即可（独立启动器，无需进子目录），已内置 Java 运行时，无需另装 JDK。</p>
           <table class="kv">
             <tr><th>文件名</th><td><b>iDeskTodo-Windows-x64.zip</b></td></tr>
             <tr><th>运行环境</th><td>Windows 10 / 11（64 位），无需安装 Java（包内自带精简运行时，解压后约 75 MB）</td></tr>
-            <tr><th>文件大小</th><td><b>26,337,205</b> 字节（约 25.1 MB）</td></tr>
-            <tr><th>SHA256</th><td class="sha">543729E23EC08C2D25AECBEFD8A93163<br />5E8AF5F99FEA717683C24B5536D03168</td></tr>
+            <tr><th>文件大小</th><td><b>26,242,268</b> 字节（约 25.0 MB）</td></tr>
+            <tr><th>SHA256</th><td class="sha">6F7D3077AEA563C58213674EF9D8ED8C<br />E557E3B40274BF4B7AB3EAEC70B3E399</td></tr>
             <tr><th>许可</th><td>MIT</td></tr>
           </table>
           <a class="dl-btn" href="https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip">下载 Windows 版</a>
@@ -543,6 +543,21 @@
         <h2>更新日志</h2>
       </div>
       <div class="log">
+        <div class="log-item">
+          <time>2026-12-29</time>
+          <h4>v1.4.2：数据层与平台层彻底摆脱 GUI 框架，平台层 JSON 自持完成 D-7 收口</h4>
+          <ul>
+            <li><b>数据层 / 平台层零 GUI 框架依赖</b>：<span class="mono">memo.data.*</span> 与 <span class="mono">memo.platform.*</span> 下不再出现任何 <span class="mono">java.awt</span> / <span class="mono">javax.swing</span> 引用（改造前 3 处）；唯一保留项是组合根 <span class="mono">memo.bootstrap.Main</span> 的 <span class="mono">java.awt.EventQueue</span> 启动投递，登记为架构白名单永久豁免。门禁口径 <span class="mono">gui_leaks = 0</span>。</li>
+            <li><b>界面线程调度改为端口注入</b>：新增领域端口 <span class="mono">memo.domain.port.UiDispatcher</span>（<span class="mono">isUiThread</span> / <span class="mono">post</span> / <span class="mono">callAndWait</span>），Swing 实现收敛到 <span class="mono">memo.ui.adapter.EdtDispatcher</span>（全项目唯一持有 <span class="mono">SwingUtilities</span> 的类）；<span class="mono">WebServer</span> 与 <span class="mono">SingleInstance</span> 改为持有端口实例，不再直接调用 Swing。HTTP 线程回调界面、二次启动唤醒界面的时序与 1.4.1 一致。</li>
+            <li><b>落盘调度改为端口注入</b>：新增领域端口 <span class="mono">memo.domain.port.WriteScheduler</span>，平台实现 <span class="mono">memo.platform.concurrent.BackgroundWriteScheduler</span>（单守护线程、同 key 合并、异 key 保序串行、异常不抛回调度线程、全程不引用 AWT/Swing）；<span class="mono">TodoStore</span> / <span class="mono">NoteStore</span> 由组合根注入后台调度器，连续编辑合并写盘、退出前统一 flush，最后一次编辑不丢。</li>
+            <li><b>平台层 JSON 自持</b>：新增 <span class="mono">memo.platform.json.WebJson</span>（含 <span class="mono">Num implements RawNumber</span>、<span class="mono">JsonEx</span>），<span class="mono">WebServer</span> 不再 import <span class="mono">memo.data.json.Json</span>（原 26 处引用、30 处调用全部替换），<span class="mono">platform → data</span> 逆向边清零（D-7 跨层收口）；请求解析、数值归一化与错误体输出与 1.4.1 语义一致。</li>
+            <li><b>接口契约零变化</b>：<span class="mono">/api/health</span>、<span class="mono">/api/pair</span>、<span class="mono">/api/todos</span>、<span class="mono">/api/workbench/manifest</span>、<span class="mono">/api/workbench/ping</span> 的路径、鉴权、返回结构与错误码（401 / 400 / 404 / 429 / 204）全部不变；<span class="mono">/api/health</span> 与 manifest 的版本字段升至 1.4.2。</li>
+            <li><b>行为等价验收通过</b>：200 次连续编辑压测（异步与同步落盘逐字节一致，合并比 297/300，最后一次编辑不丢）、三条退出保存路径、20 并发 <span class="mono">/api/todos</span>（界面线程最大并发 1）、配对与设备注册、二次启动唤醒、冒烟 14 项，合计 <span class="mono">pass=48 / fail=0</span>。</li>
+            <li><b>门禁与编译</b>：<span class="mono">layering-check -Stage W3 -Strict</span> 通过（<span class="mono">rules=1.3.0-W3</span>，84 类 / 21 包 / 20,059 行，逆向边 0、非法跨层 0、包级环 0、领域层泄漏 0、<span class="mono">Json</span> 直调违例 0、GUI 泄漏 0）；<span class="mono">javac -Xlint:all</span> 全量 84 源编译 0 error，告警仅 1 条改造前既有项。</li>
+            <li>桌面端版本升到 1.4.2（<span class="mono">/api/health</span> 的 version 同步为 1.4.2），界面、交互、导出排版与数据写入格式均与 1.4.1 一致，回滚到 1.4.1 / 1.4.0 / 1.3.4 仍可正常读取本版写出的数据。Windows 包 150 个文件、解压约 75.1 MB。</li>
+            <li>Android 端（APK）本次未改动，仍是 v1.2.0 / versionCode 3，与新桌面端接口完全兼容。</li>
+          </ul>
+        </div>
         <div class="log-item">
           <time>2026-12-28</time>
           <h4>v1.4.1：新增应用服务层 memo.app，界面层不再直连数据层与平台层</h4>
