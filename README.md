@@ -31,11 +31,7 @@ Java 21 + Swing 自绘窗口，无 WebView、无第三方 jar。深色毛玻璃�
 
 Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精简运行时，仅 `java.base`、`java.datatransfer`、`java.xml`、`java.prefs`、`java.desktop`、`java.logging`、`jdk.httpserver` 七个模块），双击即用，**无需另装 Java**。
 
-> v1.4.2 为架构治理版本（界面、交互与接口不变）：图形框架向底层泄漏已全部剥离——`memo.data.*` 与 `memo.platform.*` 下不再出现任何 `java.awt` / `javax.swing` 引用（改造前 3 处），仅保留组合根 `memo.bootstrap.Main` 的 `java.awt.EventQueue` 启动投递，登记为架构白名单（D-12）永久豁免，门禁口径 `gui_leaks = 0`。界面线程调度与落盘调度改为端口注入：新增 `memo.domain.port.UiDispatcher`（`isUiThread` / `post` / `callAndWait`）与 `memo.domain.port.WriteScheduler`（`submit` / `drain` / `shutdown`），Swing 实现收敛到 `memo.ui.adapter.EdtDispatcher`（唯一持有 `SwingUtilities` 的类），平台实现 `memo.platform.concurrent.BackgroundWriteScheduler`（单守护线程、同 key 合并、异 key 保序串行），`WebServer` / `SingleInstance` / `TodoStore` / `NoteStore` 全部由组合根注入端口实例。**D-7 跨层收口**：新增 `memo.platform.json.WebJson`（含 `Num implements RawNumber`、`JsonEx`），`WebServer` 不再 import `memo.data.json.Json`（原 26 处引用、30 处调用全部替换），`platform → data` 逆向边由 1 条降为 0。行为与写入格式零变更：200 次连续编辑压测（异步与同步落盘逐字节一致、合并比 297/300、最后一次编辑不丢）、三条退出保存路径、20 并发 `/api/todos`（界面线程最大并发 1）、配对与设备注册、二次启动唤醒、冒烟 14 项，合计 `pass=48 / fail=0`；`/api/health`、`/api/pair`、`/api/todos`、`/api/workbench/manifest`、`/api/workbench/ping` 的路径、鉴权、返回结构与错误码（401 / 400 / 404 / 429 / 204）不变，仅版本字段升至 1.4.2；回滚到 1.4.1 / 1.4.0 / 1.3.4 仍可正常读取本版写出的数据。门禁 `layering-check -Stage W3 -Strict` PASS（`rules=1.3.0-W3`，84 类 / 21 包 / 20,059 行，逆向边 0、非法跨层 0、包级 SCC 0、领域层泄漏 0、`Json` 直调违例 0、GUI 泄漏 0）；`javac -Xlint:all` 全量 84 源编译 0 error（仅 1 条改造前既有告警，无新增）。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.4.2；Windows 包 150 个文件、解压约 75.1 MiB。APK 本次未改动（仍 v1.2.0 / versionCode 3）。
-
-> v1.4.1 为架构治理版本（界面、交互与接口不变）：新增应用服务层 `memo.app`（`AppServices` / `TodoService` / `NoteService` / `SettingsService` / `ExportService` / `MergeService` / `WebService` / `WorkbenchBridgeAdapter` / `PathDefaults` 等 12 类）与端口包 `memo.domain.spi`（`TodoRepository` / `NoteRepository` / `SettingsRepository` / `ExportPort` / `ExportResult` / `FilePathDefaults` / `LogSink`）、`memo.domain.log`，界面层不再直接 import `memo.data.*` 与 `memo.platform.*`：界面到数据层、界面到平台层的直达依赖边由 18 条降为 1 条（仅剩白名单 `platform → data` 的 `WebServer → Json`，留待 W3），逆向边 0、包级 SCC 0、domain 泄漏 0、`Json` 调用违例 0，`layering-check -Stage W2 -Strict` 通过。行为与写入格式零变更：HTTP / Bridge 17 项对照一致（差异仅版本号、配对 token、时间戳、新建 id），xlsx 全量与范围导出 9 个 zip 条目逐字节一致，退出落盘与合并语义一致，未知扩展字段与 `1.5000` 数字字面量、超长整数、嵌套结构原样保真，1.4.0 可读本版写出文件；EDT 内 HTTP 20/20、导出 216 ms、最大滞后 2 ms，`javac -Xlint:all` 0 error（仅 1 条既有告警）。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.4.1；另修复打包遗漏（jar 内补齐 `memo/res` 两个图标资源）。APK 本次未改动（仍 v1.2.0 / versionCode 3）。
-
-> v1.4.0 为架构治理版本（界面、交互与接口不变）：领域层 `memo.domain.model` 不再直接调用序列化工具实现，改由领域端口契约 `memo.domain.port.FieldCodec` / `RawRecord` 承接，`memo.data.json.JsonFieldCodec` 为唯一实现、由组合根 `memo.bootstrap.Main` 注入；`domain` 包对 `memo.data.*` 的 import 由 3 处降为 0，包级循环 `memo.data.json` 与 `memo.domain.model` 解散（包级 SCC 1→0、逆向依赖边 3→0）。写入格式零变更：三份真实数据文件（只读副本）往返后逐字节一致，未知扩展字段与数字字面量（`1.50`、`9007199254740993`、`-0.0`）原样保真，1.3.4 可直接读取本版写出的文件。接口回归：`/api/todos` 响应 9,538 字节与改造前完全一致，`/api/health`、`/api/workbench/manifest` 仅版本字段差异；xlsx 全量与范围导出 9 个条目内容一致（整文件差异仅 ZIP 时间戳）。门禁固化：`layering-rules` 新增「domain 禁止 import memo.data」「包级 SCC 判定」「D-12 白名单」「Json 调用违例清单」，`layering-check -Stage W1 -Strict` 通过（违例全 0）并作为发版前置检查；`javac -Xlint:all` 全量编译 0 error（仅 1 条既有告警）。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.4.0，启动主类随分包布局调整为 `memo.bootstrap.Main`（jar manifest、`iDeskTodo.cfg` 的 `app.mainclass`、`.jpackage.xml` 同步更新）；Windows 包 150 个文件、解压约 75.1 MiB。APK 本次未改动（仍 v1.2.0 / versionCode 3）。
+> v1.4.3 三端图标统一换新：以同一份新 logo 源图（1024×1024、透明底、主色 `#32A453`）为准，重出桌面端窗口图标、安卓端 launcher 图标与官网站点图标，三端视觉一致，被替换的旧图标全部备份、可回滚。官网 `assets/` 下 `logo-1024.png` / `logo-512.png` / `logo-256.png` / `icon-192.png` / `apple-touch-icon.png` / `favicon-32.png` / `favicon-16.png` / `favicon.ico` 共 8 个图标整体替换，favicon 由同一源图缩放生成；页面与本文的图标引用路径及文件名大小写均已与实际文件逐一核对一致。桌面端重打包为 1.4.3（根启动器 `FileVersion=1.4.3.0`，`/api/health` 的 `version` 同步为 1.4.3），Windows 包仍为 150 个文件、解压约 75.1 MiB，`todos.json` / `settings.json` 与备份文件一字未改；安卓端重打包为 1.4.3 / versionCode 5，15 个 launcher / 主题图标资源全部替换为同一套新 logo，构建改用 `aapt2 compile --no-crunch` 避免 PNG 二次压缩，使 APK 内图标字节与源码 `res` 完全一致（15/15 哈希一致），`apksigner verify` 签名校验通过。
 
 > v1.3.4 修复「导出 Excel 的『计划』页排版错乱」：①D 列「紧急程度」文字垂直不居中、看着像沉底——根因是正文左对齐样式用的是 `vertical="top"`，整行文字贴顶，而「紧急程度」按垂直居中排，同一行出现明显高低落差；本版把表头与全部正文样式的 `vertical` 统一为 `center`，并给表头补上 `wrapText="1"`。②备注（J 列）内容过宽、向右溢出压到 K / L 列——根因是列宽完全由 `XlsxExport` 里写死的数组决定（计划页 J 列只有 30 字符宽），换行文本排不下时行高不增长、文字越出列边界，相邻列恰好为空，看起来就是压列；本版删除硬编码列宽，改按内容自适应计算（中文等全角字符按 2 倍宽度计、每列加 2 个字符内边距，最短 8、最长 40），行高按每格实际显示行数动态给（基准 18、每多一行 +15、上限 180），长备注在列内换行不再越界。③表尾「合计」「导出范围」两行改为横向合并占满 10 列并排除在列宽自适应之外，避免跨行长文本把「序号」列撑到 40 宽。首行冻结、表头加粗带底色、原有配色与边框保持不变，两张表名称与字段顺序数量不变，`todos.json` 一字未改。实测（隔离数据目录 + 21 条真实待办）：openpyxl 校验全部数据单元格 `vertical=center`、表头 `center/center/wrap=True`、长文本列 wrap 且列宽落在 8~40；LibreOffice 渲染「计划」页逐格核对无越界。桌面端版本号与 `/api/health` 的 `version` 同步升到 1.3.4，`javac -Xlint:all` 零错误零告警（49 个源文件），APK 本次未改动（仍 v1.2.0 / versionCode 3）。
 
@@ -86,7 +82,7 @@ Release 包用 jpackage 打成自包含 app-image（`iDeskTodo.exe` + 内置精�
 
 系统要求：Android 7.0+（minSdk 24），targetSdk 34。
 
-> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo-debug.apk`，v1.2.0 / versionCode 3，214,880 字节，SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`），沿用原 debug 签名，可覆盖安装且不丢数据；适合自用与内部分发，未做应用商店签名。本版本仅完成编译与静态自检（`aapt2 dump badging` 校验 versionName 1.2.0 / versionCode 3），未做真机联调。
+> 当前 Release 中的 APK 为 **debug 签名**构建（`iDeskTodo.apk`，v1.4.3 / versionCode 5，264,183 字节，SHA256 `90646AD337568FDD7BA869B650D209EA52D022C27E46B3B5CDD7A8A42AD9658C`），沿用原 debug 签名，可覆盖安装且不丢数据；适合自用与内部分发，未做应用商店签名。本版本已完成编译与静态自检（`aapt2 dump badging` 校验 versionName 1.4.3 / versionCode 5、application-label 为 `iDeskTodo`；15 个图标资源与源码 `res` 逐字节一致；`apksigner verify` 签名校验通过），未做真机联调。
 
 ### 3. Web 版
 
@@ -181,7 +177,7 @@ HTTP 200
   "token": "0715faecc765c7074d5c39f91edecdfa86db96186b23eced",
   "device": "Android测试机",
   "server": "iDeskTodo",
-  "version": "1.4.2"
+  "version": "1.4.3"
 }
 ```
 
@@ -227,7 +223,7 @@ HTTP 200
 - PC：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo-Windows-x64.zip`
 - Android：`https://github.com/AnsonSongzi/idesktodo/releases/latest/download/iDeskTodo.apk`
 
-发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.4.2）实测：`iDeskTodo-Windows-x64.zip` 26,242,268 字节（约 25.0 MiB，150 个文件，解压约 75.1 MiB），SHA256 `6F7D3077AEA563C58213674EF9D8ED8CE557E3B40274BF4B7AB3EAEC70B3E399`；APK 实测：`iDeskTodo-debug.apk` 214,880 字节（v1.2.0 / versionCode 3），SHA256 `2A6D60DC14CCB301E1271A535B7F05EF5DCFAB22B827FD2B3C10839B5EABA562`（均已回填官网下载区）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
+发布时把同名文件上传到 Release 资产即可。当前 PC 包（v1.4.3）实测：`iDeskTodo-Windows-x64.zip` 26,354,140 字节（约 25.1 MiB，150 个文件，解压约 75.1 MiB），SHA256 `07BCB4C0C6AD3CCF052B88BC402E454A9DAA5EB9D97C7EE8F92E7C22E57951D4`；APK 实测：`iDeskTodo.apk` 264,183 字节（v1.4.3 / versionCode 5），SHA256 `90646AD337568FDD7BA869B650D209EA52D022C27E46B3B5CDD7A8A42AD9658C`（均已回填官网下载区，两个资产另附同名 `.sha256` 校验文件）。PC 包根目录含独立启动器 `iDeskTodo.exe` 与 `创建快捷方式.cmd`，解压后双击即可启动并一键创建桌面 / 开始菜单快捷方式。
 
 ### 三步配对（手机 / 网页 ↔ 电脑）
 
